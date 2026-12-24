@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://usaikia980-ship-it.github.io/toolsuite/sitemap.xml
+Sitemap: https://toolsuite-in.github.io/toolsuite/sitemap.xml
