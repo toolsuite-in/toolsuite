@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapResume — Free ATS Resume &amp; Biodata Builder (10 Pro Designs)</title>
+  <meta name="description" content="Build a professional ATS-friendly resume or personal biodata with 10 modern designs, live ATS score checker, custom colors, and instant A4 PDF export. 100% free and browser-based." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .font-serif-pro {
+      font-family: 'Merriweather', Georgia, serif;
+    }
+    .paper-sheet {
+      background: #ffffff;
+      box-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.16);
+      min-height: 820px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .tpl-card {
+      transition: all 0.16s ease;
+    }
+    .tpl-card.active {
+      border-color: #4f46e5;
+      background-color: #eef2ff;
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+    }
+    .faq-content { display: none; }
+    .faq-item.open .faq-content { display: block; }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); }
+    @media print {
+      @page {
+        size: A4;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-wrap {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .paper-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        min-height: auto !important;
+      }
+    }
+  </style>
+  <!-- ADSENSE_HEAD_SCRIPT: Paste your Google AdSense Auto Ads script here after approval -->
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- Header -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a href="index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors mr-1">← All Tools</a>
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="file-text" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-slate-900">SnapResume</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">10 Pro Designs • Free PDF</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer transition-colors">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          Load Backup
+          <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+        <button id="export-json-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors">
+          <i data-lucide="save" class="w-3.5 h-3.5"></i>
+          Save Backup
+        </button>
+        <button id="print-pdf-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          Download / Print PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    <!-- Top Controls & Template Gallery -->
+    <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Mode Toggle -->
+        <div class="inline-grid grid-cols-2 p-1 rounded-xl bg-slate-100 text-xs font-semibold">
+          <button id="mode-resume-btn" type="button" class="px-3.5 py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition-all">ATS Resume</button>
+          <button id="mode-biodata-btn" type="button" class="px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition-all">Personal Biodata</button>
+        </div>
+
+        <!-- Typography, Accent & Utility Controls -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500">Design:</span>
+            <select id="template-select" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="classic">1. Classic ATS</option>
+              <option value="modern">2. Modern Banner</option>
+              <option value="compact">3. Minimal Compact</option>
+              <option value="sidebar-left">4. Executive Sidebar (Left)</option>
+              <option value="sidebar-right">5. Modern Split (Right)</option>
+              <option value="editorial">6. Editorial Serif</option>
+              <option value="timeline">7. Tech Timeline</option>
+              <option value="corporate">8. Corporate Grid</option>
+              <option value="creative-strip">9. Creative Left Stripe</option>
+              <option value="academic">10. Academic / Formal CV</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500">Size:</span>
+            <select id="font-size-select" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="sm">Compact</option>
+              <option value="md" selected>Standard</option>
+              <option value="lg">Large</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500">Accent:</span>
+            <div id="color-swatches" class="flex items-center gap-1.5">
+              <button type="button" data-color="#1e293b" class="swatch-btn w-5 h-5 rounded-full bg-slate-800 ring-2 ring-offset-2 ring-slate-800" title="Slate"></button>
+              <button type="button" data-color="#4f46e5" class="swatch-btn w-5 h-5 rounded-full bg-indigo-600" title="Indigo"></button>
+              <button type="button" data-color="#059669" class="swatch-btn w-5 h-5 rounded-full bg-emerald-600" title="Emerald"></button>
+              <button type="button" data-color="#0284c7" class="swatch-btn w-5 h-5 rounded-full bg-sky-600" title="Sky Blue"></button>
+              <button type="button" data-color="#0f766e" class="swatch-btn w-5 h-5 rounded-full bg-teal-700" title="Teal"></button>
+              <button type="button" data-color="#1d4ed8" class="swatch-btn w-5 h-5 rounded-full bg-blue-700" title="Royal Navy"></button>
+              <button type="button" data-color="#be123c" class="swatch-btn w-5 h-5 rounded-full bg-rose-700" title="Crimson"></button>
+              <button type="button" data-color="#b45309" class="swatch-btn w-5 h-5 rounded-full bg-amber-700" title="Bronze"></button>
+            </div>
+          </div>
+
+          <button id="reset-sample-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors">
+            Reset Sample
+          </button>
+          <button id="clear-all-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 transition-colors">
+            Clear All
+          </button>
+        </div>
+      </div>
+
+      <!-- 10 Visual Design Picker Cards -->
+      <div class="pt-3 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Choose from 10 Professional Designs</span>
+          <span id="active-design-tag" class="text-[11px] font-semibold text-indigo-600">Classic ATS</span>
+        </div>
+        <div id="template-gallery" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2"></div>
+      </div>
+    </div>
+
+    <!-- Main Split Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- LEFT: Editor Form -->
+      <div class="no-print lg:col-span-5 space-y-4">
+        <!-- Live ATS Strength Meter -->
+        <div id="ats-score-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+              <span class="text-xs font-bold text-slate-800">Profile Completeness &amp; ATS Score</span>
+            </div>
+            <span id="ats-score-pct" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">95%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div id="ats-score-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 95%"></div>
+          </div>
+          <p id="ats-score-tip" class="text-[11px] text-slate-500">Looking strong! Ready to export as an ATS-friendly PDF.</p>
+        </div>
+
+        <!-- 1. Personal Info Card (Shared) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">1. Personal &amp; Contact Details</h2>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 cursor-pointer">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span id="photo-label-text">Add Photo</span>
+              <input id="photo-input" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+
+          <div id="photo-controls" class="hidden flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <span class="text-slate-700 font-medium">Profile photo added</span>
+            <button id="remove-photo-btn" type="button" class="text-rose-600 hover:text-rose-700 font-semibold">Remove</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label for="f-name" class="block text-[11px] font-semibold text-slate-600 mb-1">Full Name</label>
+              <input id="f-name" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="sm:col-span-2" id="wrap-role">
+              <label for="f-role" class="block text-[11px] font-semibold text-slate-600 mb-1">Target Job Title / Headline</label>
+              <input id="f-role" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="f-email" class="block text-[11px] font-semibold text-slate-600 mb-1">Email</label>
+              <input id="f-email" type="email" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="f-phone" class="block text-[11px] font-semibold text-slate-600 mb-1">Phone</label>
+              <input id="f-phone" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="f-location" class="block text-[11px] font-semibold text-slate-600 mb-1">City, State</label>
+              <input id="f-location" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="f-link" class="block text-[11px] font-semibold text-slate-600 mb-1">LinkedIn / Portfolio</label>
+              <input id="f-link" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="f-website" class="block text-[11px] font-semibold text-slate-600 mb-1">GitHub / Second Link (Optional)</label>
+              <input id="f-website" type="text" placeholder="e.g. portfolio.dev or behance.net/name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- RESUME-ONLY SECTIONS -->
+        <div id="resume-editor-sections" class="space-y-4">
+          <!-- 2. Summary -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-2.5">
+            <h2 class="text-sm font-bold text-slate-900">2. Professional Summary</h2>
+            <textarea id="f-summary" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <!-- 3. Experience -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900">3. Experience / Internships</h2>
+              <button id="add-exp-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+              </button>
+            </div>
+            <div id="exp-editor-list" class="space-y-3"></div>
+          </div>
+
+          <!-- 4. Education -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900">4. Education</h2>
+              <button id="add-edu-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+              </button>
+            </div>
+            <div id="edu-editor-list" class="space-y-3"></div>
+          </div>
+
+          <!-- 5. Skills -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-2.5">
+            <h2 class="text-sm font-bold text-slate-900">5. Skills (comma-separated)</h2>
+            <input id="f-skills" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <!-- 6. Projects -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900">6. Projects</h2>
+              <button id="add-proj-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+              </button>
+            </div>
+            <div id="proj-editor-list" class="space-y-3"></div>
+          </div>
+
+          <!-- 7. Certifications & Licenses -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900">7. Certifications &amp; Courses</h2>
+              <button id="add-cert-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+              </button>
+            </div>
+            <div id="cert-editor-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- 8. Languages -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900">8. Languages Known</h2>
+              <button id="add-lang-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+              </button>
+            </div>
+            <div id="lang-editor-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- 9. Awards & Achievements -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-2.5">
+            <h2 class="text-sm font-bold text-slate-900">9. Awards &amp; Achievements (one per line)</h2>
+            <textarea id="f-awards" rows="2" placeholder="e.g. 1st Place in State Hackathon 2025" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+        </div>
+
+        <!-- BIODATA-ONLY SECTIONS -->
+        <div id="biodata-editor-sections" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <h2 class="text-sm font-bold text-slate-900">2. Personal &amp; Family Particulars</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="b-dob" class="block text-[11px] font-semibold text-slate-600 mb-1">Date of Birth</label>
+                <input id="b-dob" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="b-gender" class="block text-[11px] font-semibold text-slate-600 mb-1">Gender</label>
+                <input id="b-gender" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="b-father" class="block text-[11px] font-semibold text-slate-600 mb-1">Father's Name</label>
+                <input id="b-father" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="b-mother" class="block text-[11px] font-semibold text-slate-600 mb-1">Mother's Name</label>
+                <input id="b-mother" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="b-nationality" class="block text-[11px] font-semibold text-slate-600 mb-1">Nationality</label>
+                <input id="b-nationality" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="b-marital" class="block text-[11px] font-semibold text-slate-600 mb-1">Marital Status</label>
+                <input id="b-marital" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="b-blood" class="block text-[11px] font-semibold text-slate-600 mb-1">Blood Group (Optional)</label>
+                <input id="b-blood" type="text" placeholder="e.g. O+" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="b-languages" class="block text-[11px] font-semibold text-slate-600 mb-1">Languages Known</label>
+                <input id="b-languages" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="b-occupation" class="block text-[11px] font-semibold text-slate-600 mb-1">Current Occupation / Qualification Summary</label>
+                <input id="b-occupation" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="b-address" class="block text-[11px] font-semibold text-slate-600 mb-1">Full Residential Address</label>
+                <textarea id="b-address" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="b-hobbies" class="block text-[11px] font-semibold text-slate-600 mb-1">Strengths &amp; Hobbies</label>
+                <input id="b-hobbies" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="b-declaration" class="block text-[11px] font-semibold text-slate-600 mb-1">Declaration</label>
+                <textarea id="b-declaration" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Live Print-Ready A4 Preview -->
+      <div class="print-only-wrap lg:col-span-7 lg:sticky lg:top-20">
+        <div class="no-print flex items-center justify-between mb-2 px-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Live A4 Print Preview</span>
+          <span class="text-xs text-slate-500">Click "Download / Print PDF" → Save as PDF</span>
+        </div>
+        <div id="paper-preview" class="paper-sheet rounded-2xl border border-slate-200 overflow-hidden text-slate-900"></div>
+      </div>
+    </div>
+
+    <!-- SEO & Helpful Tips Section -->
+    <section class="no-print mt-12 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+      <div class="max-w-3xl mx-auto text-center">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900">How to Export a Crisp PDF &amp; Beat ATS Filters</h2>
+        <p class="mt-1 text-xs sm:text-sm text-slate-600">Everything you enter stays saved only in your browser—zero accounts, zero watermarks.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide">1. Pick Your Best Design</h3>
+          <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">Use <strong>Classic ATS</strong>, <strong>Editorial Serif</strong>, or <strong>Academic CV</strong> for corporate and government applications, or <strong>Executive Sidebar</strong> and <strong>Tech Timeline</strong> for creative and tech roles.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide">2. Quantify Achievements</h3>
+          <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">Start experience bullet points with strong action verbs ("Built", "Led", "Automated") and include concrete numbers like percentages, user counts, or time saved.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide">3. Enable Background Graphics</h3>
+          <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">When clicking <strong>Download / Print PDF</strong>, choose <strong>Save as PDF</strong> and check "Background graphics" in print settings so banner and sidebar colors print crisply.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="no-print bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500">
+    SnapResume • Free 10-Design ATS Resume &amp; Biodata Builder • 100% Private Client-Side Tool
+  </footer>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'snapresume_data_v2';
+
+      const TEMPLATES = [
+        { id: 'classic', name: 'Classic ATS', tag: 'Single Column' },
+        { id: 'modern', name: 'Modern Banner', tag: 'Bold Header' },
+        { id: 'compact', name: 'Minimal Compact', tag: 'High Density' },
+        { id: 'sidebar-left', name: 'Exec Sidebar', tag: 'Left Panel' },
+        { id: 'sidebar-right', name: 'Modern Split', tag: 'Right Panel' },
+        { id: 'editorial', name: 'Editorial Serif', tag: 'Serif Classic' },
+        { id: 'timeline', name: 'Tech Timeline', tag: 'Timeline Dots' },
+        { id: 'corporate', name: 'Corporate Grid', tag: 'Boxed Header' },
+        { id: 'creative-strip', name: 'Creative Stripe', tag: 'Accent Edge' },
+        { id: 'academic', name: 'Academic CV', tag: 'Date Column' }
+      ];
+
+      function getDefaultData() {
+        return {
+          mode: 'resume',
+          template: 'classic',
+          fontSize: 'md',
+          accent: '#1e293b',
+          photoDataUrl: '',
+          name: 'Aarav Sharma',
+          role: 'Junior Web Developer & Data Analyst',
+          email: 'aarav.sharma@example.com',
+          phone: '+91 98765 43210',
+          location: 'Guwahati, Assam',
+          link: 'linkedin.com/in/aaravsharma',
+          website: 'github.com/aaravsharma',
+          summary: 'Detail-oriented Computer Science graduate with hands-on experience building fast, responsive web applications and automating data workflows. Focused on clean user interfaces, practical problem solving, and measurable performance gains.',
+          skills: 'HTML5, CSS3, JavaScript, Python, SQL, Tailwind CSS, Git & GitHub, MS Excel, Chart.js',
+          awards: '1st Place — Inter-College Web Hackathon (2025)\nMerit Scholarship Recipient for Top 5% Academic Standing (2024)',
+          experience: [
+            {
+              id: 1,
+              title: 'Web Development Intern',
+              company: 'NorthEast Digital Studio',
+              period: 'May 2025 – Aug 2025',
+              bullets: 'Built 4 responsive client landing pages improving mobile load speed by 35%.\nAutomated weekly analytics reporting dashboards using JavaScript and CSV exports.\nCollaborated with senior designers to standardize reusable UI components.'
+            }
+          ],
+          education: [
+            {
+              id: 1,
+              degree: 'B.Sc. in Computer Science',
+              school: 'Gauhati University',
+              period: '2022 – 2025',
+              score: 'CGPA: 8.6 / 10'
+            },
+            {
+              id: 2,
+              degree: 'Higher Secondary (Science)',
+              school: 'Cotton University Junior College',
+              period: '2020 – 2022',
+              score: '89.4%'
+            }
+          ],
+          projects: [
+            {
+              id: 1,
+              name: 'QuickKB Image Compressor',
+              detail: 'Client-side HTML5 Canvas web tool compressing exam photos to exact KB limits with zero server costs.'
+            },
+            {
+              id: 2,
+              name: 'Student Grade & Attendance Tracker',
+              detail: 'Browser-based CGPA calculator and attendance planner adopted by 200+ college students.'
+            }
+          ],
+          certifications: [
+            { id: 1, name: 'Responsive Web Design Certification', issuer: 'freeCodeCamp', year: '2025' },
+            { id: 2, name: 'Google Data Analytics Foundations', issuer: 'Coursera', year: '2024' }
+          ],
+          languages: [
+            { id: 1, name: 'English', level: 'Fluent' },
+            { id: 2, name: 'Hindi', level: 'Fluent' },
+            { id: 3, name: 'Assamese', level: 'Native' }
+          ],
+          biodata: {
+            dob: '14 March 2003',
+            gender: 'Male',
+            father: 'Rajesh Sharma',
+            mother: 'Sunita Sharma',
+            nationality: 'Indian',
+            marital: 'Unmarried',
+            blood: 'O+',
+            occupation: 'B.Sc. Computer Science Graduate • Junior Web Developer',
+            languages: 'English, Hindi, Assamese',
+            address: 'House No. 42, Zoo Road, Guwahati, Assam - 781024',
+            hobbies: 'Coding web utilities, Reading tech blogs, Badminton',
+            declaration: 'I hereby declare that all the information furnished above is true and correct to the best of my knowledge and belief.'
+          }
+        };
+      }
+
+      let data = getDefaultData();
+      let clearConfirmArmed = false;
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            data = Object.assign(getDefaultData(), parsed);
+            data.biodata = Object.assign(getDefaultData().biodata, parsed.biodata || {});
+          }
+        }
+      } catch (e) {}
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      const toastContainer = document.getElementById('toast-container');
+      function showToast(msg) {
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg transition-all duration-200 opacity-0 translate-y-2';
+        el.textContent = msg;
+        toastContainer.appendChild(el);
+        requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => el.remove(), 220);
+        }, 2500);
+      }
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Render 10 Mini Visual Template Cards
+      function getMiniThumb(id) {
+        switch (id) {
+          case 'modern':
+            return `<div class="h-3 bg-indigo-600 rounded-t-sm"></div><div class="p-1 space-y-1"><div class="h-1 bg-slate-300 w-3/4 rounded"></div><div class="h-1 bg-slate-200 w-full rounded"></div><div class="h-1 bg-slate-200 w-5/6 rounded"></div></div>`;
+          case 'sidebar-left':
+            return `<div class="grid grid-cols-3 h-full"><div class="bg-slate-800 p-1 space-y-1"><div class="h-1 bg-slate-400 rounded"></div><div class="h-1 bg-slate-500 w-2/3 rounded"></div></div><div class="col-span-2 p-1 space-y-1"><div class="h-1.5 bg-slate-700 w-2/3 rounded"></div><div class="h-1 bg-slate-200 rounded"></div><div class="h-1 bg-slate-200 w-4/5 rounded"></div></div></div>`;
+          case 'sidebar-right':
+            return `<div class="grid grid-cols-3 h-full"><div class="col-span-2 p-1 space-y-1"><div class="h-1.5 bg-slate-700 w-2/3 rounded"></div><div class="h-1 bg-slate-200 rounded"></div><div class="h-1 bg-slate-200 w-4/5 rounded"></div></div><div class="bg-indigo-100 p-1 space-y-1"><div class="h-1 bg-indigo-400 rounded"></div><div class="h-1 bg-indigo-300 w-2/3 rounded"></div></div></div>`;
+          case 'editorial':
+            return `<div class="p-1.5 space-y-1 text-center"><div class="h-1.5 bg-slate-800 w-1/2 mx-auto rounded"></div><div class="h-px bg-slate-400 w-full"></div><div class="h-1 bg-slate-200 w-full rounded"></div><div class="h-1 bg-slate-200 w-5/6 mx-auto rounded"></div></div>`;
+          case 'timeline':
+            return `<div class="p-1.5 space-y-1"><div class="h-1.5 bg-indigo-600 w-1/2 rounded"></div><div class="border-l-2 border-indigo-400 pl-1 space-y-1"><div class="h-1 bg-slate-300 w-4/5 rounded"></div><div class="h-1 bg-slate-200 w-full rounded"></div></div></div>`;
+          case 'corporate':
+            return `<div class="p-1 space-y-1"><div class="border border-slate-300 p-0.5"><div class="h-1.5 bg-slate-800 w-2/3 rounded"></div></div><div class="h-1 bg-indigo-500 w-1/3 rounded"></div><div class="h-1 bg-slate-200 w-full rounded"></div></div>`;
+          case 'creative-strip':
+            return `<div class="flex h-full"><div class="w-1.5 bg-indigo-600"></div><div class="flex-1 p-1 space-y-1"><div class="h-1.5 bg-slate-800 w-2/3 rounded"></div><div class="h-1 bg-slate-200 w-full rounded"></div><div class="h-1 bg-slate-200 w-3/4 rounded"></div></div></div>`;
+          case 'academic':
+            return `<div class="p-1 space-y-1"><div class="h-1.5 bg-slate-800 w-1/2 mx-auto rounded"></div><div class="grid grid-cols-4 gap-0.5"><div class="h-1 bg-slate-300 rounded"></div><div class="col-span-3 h-1 bg-slate-200 rounded"></div><div class="h-1 bg-slate-300 rounded"></div><div class="col-span-3 h-1 bg-slate-200 rounded"></div></div></div>`;
+          case 'compact':
+            return `<div class="p-1 space-y-0.5"><div class="h-1.5 bg-slate-800 w-1/2 rounded"></div><div class="h-1 bg-slate-200 rounded"></div><div class="h-1 bg-slate-200 rounded"></div><div class="h-1 bg-slate-200 rounded"></div><div class="h-1 bg-slate-200 w-2/3 rounded"></div></div>`;
+          default:
+            return `<div class="p-1.5 space-y-1"><div class="h-1.5 bg-slate-800 w-2/3 rounded"></div><div class="h-0.5 bg-slate-700 w-full"></div><div class="h-1 bg-slate-200 w-full rounded"></div><div class="h-1 bg-slate-200 w-4/5 rounded"></div></div>`;
+        }
+      }
+
+      function renderTemplateGallery() {
+        const gallery = document.getElementById('template-gallery');
+        gallery.innerHTML = '';
+        TEMPLATES.forEach((tpl, idx) => {
+          const active = data.template === tpl.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.tpl = tpl.id;
+          btn.className = `tpl-card text-left p-1.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 ${active ? 'active' : ''}`;
+          btn.innerHTML = `
+            <div class="h-11 rounded-md border border-slate-200 bg-white overflow-hidden mb-1.5">
+              ${getMiniThumb(tpl.id)}
+            </div>
+            <div class="text-[10px] font-bold text-slate-900 truncate">${idx + 1}. ${tpl.name}</div>
+            <div class="text-[9px] text-slate-500 truncate">${tpl.tag}</div>
+          `;
+          gallery.appendChild(btn);
+        });
+        const cur = TEMPLATES.find((t) => t.id === data.template) || TEMPLATES[0];
+        document.getElementById('active-design-tag').textContent = `${cur.name} (${cur.tag})`;
+        document.getElementById('template-select').value = data.template;
+      }
+
+      // Bind static inputs
+      const staticMap = [
+        ['f-name', 'name'],
+        ['f-role', 'role'],
+        ['f-email', 'email'],
+        ['f-phone', 'phone'],
+        ['f-location', 'location'],
+        ['f-link', 'link'],
+        ['f-website', 'website'],
+        ['f-summary', 'summary'],
+        ['f-skills', 'skills'],
+        ['f-awards', 'awards']
+      ];
+
+      const bioMap = [
+        ['b-dob', 'dob'],
+        ['b-gender', 'gender'],
+        ['b-father', 'father'],
+        ['b-mother', 'mother'],
+        ['b-nationality', 'nationality'],
+        ['b-marital', 'marital'],
+        ['b-blood', 'blood'],
+        ['b-occupation', 'occupation'],
+        ['b-languages', 'languages'],
+        ['b-address', 'address'],
+        ['b-hobbies', 'hobbies'],
+        ['b-declaration', 'declaration']
+      ];
+
+      function populateStaticInputs() {
+        staticMap.forEach(([id, key]) => {
+          const el = document.getElementById(id);
+          if (el) el.value = data[key] || '';
+        });
+        bioMap.forEach(([id, key]) => {
+          const el = document.getElementById(id);
+          if (el) el.value = (data.biodata && data.biodata[key]) || '';
+        });
+        document.getElementById('template-select').value = data.template || 'classic';
+        document.getElementById('font-size-select').value = data.fontSize || 'md';
+        document.getElementById('photo-controls').classList.toggle('hidden', !data.photoDataUrl);
+        document.getElementById('photo-label-text').textContent = data.photoDataUrl ? 'Change Photo' : 'Add Photo';
+        updateSwatchUI();
+        updateModeUI();
+        renderTemplateGallery();
+      }
+
+      function updateSwatchUI() {
+        document.querySelectorAll('.swatch-btn').forEach((btn) => {
+          const active = btn.dataset.color === data.accent;
+          btn.classList.toggle('ring-2', active);
+          btn.classList.toggle('ring-offset-2', active);
+          btn.classList.toggle('ring-slate-800', active);
+        });
+      }
+
+      function updateModeUI() {
+        const isResume = data.mode === 'resume';
+        const rBtn = document.getElementById('mode-resume-btn');
+        const bBtn = document.getElementById('mode-biodata-btn');
+        rBtn.className = isResume
+          ? 'px-3.5 py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition-all'
+          : 'px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+        bBtn.className = !isResume
+          ? 'px-3.5 py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition-all'
+          : 'px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+
+        document.getElementById('resume-editor-sections').classList.toggle('hidden', !isResume);
+        document.getElementById('biodata-editor-sections').classList.toggle('hidden', isResume);
+        document.getElementById('wrap-role').classList.toggle('hidden', !isResume);
+      }
+
+      function updateAtsScore() {
+        let score = 0;
+        const tips = [];
+        if (data.name && data.name.trim().length > 2) score += 15; else tips.push('Add your full name.');
+        if (data.email && data.phone) score += 15; else tips.push('Include both email and phone number.');
+        if (data.mode === 'resume') {
+          if (data.summary && data.summary.trim().length >= 50) score += 15; else tips.push('Write a 2–3 line professional summary.');
+          if (data.experience && data.experience.length > 0) score += 15; else tips.push('Add at least one experience or internship.');
+          if (data.education && data.education.length > 0) score += 15; else tips.push('Add your education details.');
+          const skillsCount = (data.skills || '').split(',').map((s) => s.trim()).filter(Boolean).length;
+          if (skillsCount >= 5) score += 15; else tips.push('List at least 5 relevant skills for ATS matching.');
+          if ((data.projects && data.projects.length > 0) || (data.certifications && data.certifications.length > 0)) score += 10; else tips.push('Add a project or certification to stand out.');
+        } else {
+          const b = data.biodata || {};
+          if (b.dob && b.gender) score += 20; else tips.push('Fill in Date of Birth and Gender.');
+          if (b.father && b.address) score += 20; else tips.push("Add Father's Name and Full Address.");
+          if (data.education && data.education.length > 0) score += 15; else tips.push('Add education qualifications.');
+          if (b.languages && b.declaration) score += 15; else tips.push('Include languages known and a declaration.');
+        }
+
+        const pctEl = document.getElementById('ats-score-pct');
+        const barEl = document.getElementById('ats-score-bar');
+        const tipEl = document.getElementById('ats-score-tip');
+        pctEl.textContent = score + '%';
+        barEl.style.width = score + '%';
+        if (score >= 85) {
+          barEl.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
+          pctEl.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
+          tipEl.textContent = 'Looking strong! Clean structure and ready for A4 PDF export.';
+        } else if (score >= 60) {
+          barEl.className = 'h-full rounded-full bg-amber-500 transition-all duration-300';
+          pctEl.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700';
+          tipEl.textContent = 'Next tip: ' + (tips[0] || 'Add more details to boost completeness.');
+        } else {
+          barEl.className = 'h-full rounded-full bg-rose-500 transition-all duration-300';
+          pctEl.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700';
+          tipEl.textContent = 'Next tip: ' + (tips[0] || 'Fill in core sections.');
+        }
+      }
+
+      // Render dynamic editor lists
+      function renderExpEditors() {
+        const box = document.getElementById('exp-editor-list');
+        box.innerHTML = '';
+        data.experience.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5';
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-600">Role #${idx + 1}</span>
+              <button type="button" data-idx="${idx}" class="del-exp text-xs text-rose-600 hover:underline font-semibold">Remove</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" value="${esc(item.title)}" data-idx="${idx}" data-key="title" placeholder="Job / Intern Title" class="exp-inp px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+              <input type="text" value="${esc(item.company)}" data-idx="${idx}" data-key="company" placeholder="Company / Organization" class="exp-inp px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+              <input type="text" value="${esc(item.period)}" data-idx="${idx}" data-key="period" placeholder="May 2025 – Present" class="exp-inp sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+              <textarea rows="2" data-idx="${idx}" data-key="bullets" placeholder="One achievement per line" class="exp-inp sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">${esc(item.bullets)}</textarea>
+            </div>
+          `;
+          box.appendChild(card);
+        });
+      }
+
+      function renderEduEditors() {
+        const box = document.getElementById('edu-editor-list');
+        box.innerHTML = '';
+        data.education.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5';
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-600">Education #${idx + 1}</span>
+              <button type="button" data-idx="${idx}" class="del-edu text-xs text-rose-600 hover:underline font-semibold">Remove</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" value="${esc(item.degree)}" data-idx="${idx}" data-key="degree" placeholder="Degree / Class" class="edu-inp px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+              <input type="text" value="${esc(item.school)}" data-idx="${idx}" data-key="school" placeholder="University / School" class="edu-inp px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+              <input type="text" value="${esc(item.period)}" data-idx="${idx}" data-key="period" placeholder="2022 – 2025" class="edu-inp px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+              <input type="text" value="${esc(item.score)}" data-idx="${idx}" data-key="score" placeholder="CGPA: 8.6 / 85%" class="edu-inp px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+            </div>
+          `;
+          box.appendChild(card);
+        });
+      }
+
+      function renderProjEditors() {
+        const box = document.getElementById('proj-editor-list');
+        box.innerHTML = '';
+        data.projects.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2';
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-600">Project #${idx + 1}</span>
+              <button type="button" data-idx="${idx}" class="del-proj text-xs text-rose-600 hover:underline font-semibold">Remove</button>
+            </div>
+            <input type="text" value="${esc(item.name)}" data-idx="${idx}" data-key="name" placeholder="Project Name" class="proj-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+            <textarea rows="2" data-idx="${idx}" data-key="detail" placeholder="Short description of impact & tech used" class="proj-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">${esc(item.detail)}</textarea>
+          `;
+          box.appendChild(card);
+        });
+      }
+
+      function renderCertEditors() {
+        const box = document.getElementById('cert-editor-list');
+        box.innerHTML = '';
+        (data.certifications || []).forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-12 gap-2 items-center';
+          card.innerHTML = `
+            <input type="text" value="${esc(item.name)}" data-idx="${idx}" data-key="name" placeholder="Certificate Name" class="cert-inp col-span-6 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+            <input type="text" value="${esc(item.issuer)}" data-idx="${idx}" data-key="issuer" placeholder="Issuer" class="cert-inp col-span-3 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+            <input type="text" value="${esc(item.year)}" data-idx="${idx}" data-key="year" placeholder="2025" class="cert-inp col-span-2 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+            <button type="button" data-idx="${idx}" class="del-cert col-span-1 text-rose-600 hover:text-rose-800 text-xs font-bold text-right">×</button>
+          `;
+          box.appendChild(card);
+        });
+      }
+
+      function renderLangEditors() {
+        const box = document.getElementById('lang-editor-list');
+        box.innerHTML = '';
+        (data.languages || []).forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'p-2.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-12 gap-2 items-center';
+          card.innerHTML = `
+            <input type="text" value="${esc(item.name)}" data-idx="${idx}" data-key="name" placeholder="Language" class="lang-inp col-span-6 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+            <input type="text" value="${esc(item.level)}" data-idx="${idx}" data-key="level" placeholder="Fluent / Native" class="lang-inp col-span-5 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+            <button type="button" data-idx="${idx}" class="del-lang col-span-1 text-rose-600 hover:text-rose-800 text-xs font-bold text-right">×</button>
+          `;
+          box.appendChild(card);
+        });
+      }
+
+      // Reusable Content Builders
+      function buildResumeBlocks(accent, tpl) {
+        const isTimeline = tpl === 'timeline';
+        const isAcademic = tpl === 'academic';
+        const isCorporate = tpl === 'corporate';
+        const isEditorial = tpl === 'editorial';
+
+        const heading = (title) => {
+          if (isCorporate) {
+            return `<h2 class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 mb-2.5 border-l-4 bg-slate-100 text-slate-900" style="border-color:${accent}">${title}</h2>`;
+          }
+          if (isEditorial) {
+            return `<h2 class="text-xs font-bold uppercase tracking-[0.16em] pb-1 mb-2.5 border-b-2 border-double" style="color:${accent}; border-color:${accent}66">${title}</h2>`;
+          }
+          return `<h2 class="text-[11px] font-extrabold uppercase tracking-wider pb-1 mb-2 border-b" style="color:${accent}; border-color:${accent}33">${title}</h2>`;
+        };
+
+        const summary = data.summary
+          ? `<div>${heading('Professional Summary')}<p class="text-slate-700 leading-relaxed">${esc(data.summary)}</p></div>`
+          : '';
+
+        const exp = data.experience.length
+          ? `<div>
+              ${heading('Experience')}
+              <div class="${isTimeline ? 'border-l-2 pl-4 space-y-3.5' : 'space-y-3'}" style="${isTimeline ? `border-color:${accent}55` : ''}">
+                ${data.experience.map((e) => {
+                  const lines = (e.bullets || '').split('\n').map((l) => l.trim()).filter(Boolean);
+                  if (isAcademic) {
+                    return `<div class="grid grid-cols-12 gap-3">
+                      <div class="col-span-3 text-[11px] font-semibold text-slate-500 pt-0.5">${esc(e.period)}</div>
+                      <div class="col-span-9">
+                        <div class="font-bold text-slate-900">${esc(e.title)}${e.company ? ` <span class="font-medium text-slate-600">— ${esc(e.company)}</span>` : ''}</div>
+                        ${lines.length ? `<ul class="mt-1 list-disc list-inside space-y-0.5 text-slate-700 leading-relaxed">${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+                      </div>
+                    </div>`;
+                  }
+                  return `<div class="relative">
+                    ${isTimeline ? `<span class="w-2.5 h-2.5 rounded-full absolute -left-[21px] top-1.5 border-2 border-white" style="background-color:${accent}"></span>` : ''}
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                      <div class="font-bold text-slate-900">${esc(e.title)}${e.company ? ` <span class="font-medium text-slate-600">— ${esc(e.company)}</span>` : ''}</div>
+                      <div class="text-[11px] font-semibold text-slate-500">${esc(e.period)}</div>
+                    </div>
+                    ${lines.length ? `<ul class="mt-1 list-disc list-inside space-y-0.5 text-slate-700 leading-relaxed">${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>`
+          : '';
+
+        const edu = data.education.length
+          ? `<div>
+              ${heading('Education')}
+              <div class="${isTimeline ? 'border-l-2 pl-4 space-y-2.5' : 'space-y-2'}" style="${isTimeline ? `border-color:${accent}55` : ''}">
+                ${data.education.map((ed) => {
+                  if (isAcademic) {
+                    return `<div class="grid grid-cols-12 gap-3">
+                      <div class="col-span-3 text-[11px] font-semibold text-slate-500">${esc(ed.period)}</div>
+                      <div class="col-span-9">
+                        <span class="font-bold text-slate-900">${esc(ed.degree)}</span>
+                        ${ed.school ? `<span class="text-slate-600"> — ${esc(ed.school)}</span>` : ''}
+                        ${ed.score ? `<span class="ml-1.5 text-[11px] font-semibold text-slate-700">(${esc(ed.score)})</span>` : ''}
+                      </div>
+                    </div>`;
+                  }
+                  return `<div class="relative flex flex-wrap items-baseline justify-between gap-2">
+                    ${isTimeline ? `<span class="w-2.5 h-2.5 rounded-full absolute -left-[21px] top-1.5 border-2 border-white" style="background-color:${accent}"></span>` : ''}
+                    <div>
+                      <span class="font-bold text-slate-900">${esc(ed.degree)}</span>
+                      ${ed.school ? `<span class="text-slate-600"> — ${esc(ed.school)}</span>` : ''}
+                      ${ed.score ? `<span class="ml-1.5 text-[11px] font-semibold text-slate-700">(${esc(ed.score)})</span>` : ''}
+                    </div>
+                    <div class="text-[11px] font-semibold text-slate-500">${esc(ed.period)}</div>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>`
+          : '';
+
+        const proj = data.projects.length
+          ? `<div>
+              ${heading('Projects')}
+              <div class="space-y-2">
+                ${data.projects.map((p) => `
+                  <div>
+                    <div class="font-bold text-slate-900">${esc(p.name)}</div>
+                    <p class="text-slate-700 leading-relaxed">${esc(p.detail)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>`
+          : '';
+
+        const skillsArr = (data.skills || '').split(',').map((s) => s.trim()).filter(Boolean);
+        const skills = skillsArr.length
+          ? `<div>
+              ${heading('Skills')}
+              <div class="flex flex-wrap gap-1.5">
+                ${skillsArr.map((s) => `<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-800 border border-slate-200">${esc(s)}</span>`).join('')}
+              </div>
+            </div>`
+          : '';
+
+        const certs = (data.certifications || []).length
+          ? `<div>
+              ${heading('Certifications')}
+              <ul class="space-y-1 text-slate-700">
+                ${data.certifications.map((c) => `
+                  <li class="flex items-baseline justify-between gap-2">
+                    <span><strong class="text-slate-900">${esc(c.name)}</strong>${c.issuer ? ` — ${esc(c.issuer)}` : ''}</span>
+                    <span class="text-[11px] text-slate-500 shrink-0">${esc(c.year)}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>`
+          : '';
+
+        const langs = (data.languages || []).length
+          ? `<div>
+              ${heading('Languages')}
+              <div class="flex flex-wrap gap-x-4 gap-y-1 text-slate-700">
+                ${data.languages.map((l) => `<span><strong class="text-slate-900">${esc(l.name)}</strong>${l.level ? ` (${esc(l.level)})` : ''}</span>`).join('')}
+              </div>
+            </div>`
+          : '';
+
+        const awardLines = (data.awards || '').split('\n').map((l) => l.trim()).filter(Boolean);
+        const awards = awardLines.length
+          ? `<div>
+              ${heading('Awards & Achievements')}
+              <ul class="list-disc list-inside space-y-0.5 text-slate-700">
+                ${awardLines.map((a) => `<li>${esc(a)}</li>`).join('')}
+              </ul>
+            </div>`
+          : '';
+
+        return { summary, exp, edu, proj, skills, certs, langs, awards, skillsArr, heading };
+      }
+
+      function buildBiodataBlocks(accent, tpl) {
+        const b = data.biodata || {};
+        const isEditorial = tpl === 'editorial';
+        const isCorporate = tpl === 'corporate';
+        const heading = (title) => {
+          if (isCorporate) return `<h2 class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 mb-2.5 border-l-4 bg-slate-100 text-slate-900" style="border-color:${accent}">${title}</h2>`;
+          if (isEditorial) return `<h2 class="text-xs font-bold uppercase tracking-[0.16em] pb-1 mb-2.5 border-b-2 border-double" style="color:${accent}; border-color:${accent}66">${title}</h2>`;
+          return `<h2 class="text-[11px] font-extrabold uppercase tracking-wider pb-1 mb-2 border-b" style="color:${accent}; border-color:${accent}33">${title}</h2>`;
+        };
+
+        const rows = [
+          ['Full Name', data.name],
+          ['Date of Birth', b.dob],
+          ['Gender', b.gender],
+          ["Father's Name", b.father],
+          ["Mother's Name", b.mother],
+          ['Nationality', b.nationality],
+          ['Marital Status', b.marital],
+          ['Blood Group', b.blood],
+          ['Occupation / Profile', b.occupation],
+          ['Languages Known', b.languages],
+          ['Contact Number', data.phone],
+          ['Email Address', data.email],
+          ['Residential Address', b.address]
+        ].filter(([, v]) => v);
+
+        const particulars = `<div>
+          ${heading('Personal Particulars')}
+          <table class="w-full text-left border-collapse">
+            <tbody class="divide-y divide-slate-100">
+              ${rows.map(([k, v]) => `
+                <tr>
+                  <td class="py-1.5 pr-4 w-44 font-semibold text-slate-600 align-top">${esc(k)}</td>
+                  <td class="py-1.5 text-slate-900 font-medium">${esc(v)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>`;
+
+        const edu = data.education.length
+          ? `<div>
+              ${heading('Educational Qualifications')}
+              <div class="space-y-1.5">
+                ${data.education.map((ed) => `
+                  <div class="flex flex-wrap justify-between gap-2 text-slate-800">
+                    <span><strong>${esc(ed.degree)}</strong> — ${esc(ed.school)} ${ed.score ? `(${esc(ed.score)})` : ''}</span>
+                    <span class="text-[11px] text-slate-500">${esc(ed.period)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>`
+          : '';
+
+        const hobbies = b.hobbies
+          ? `<div>${heading('Strengths & Hobbies')}<p class="text-slate-700">${esc(b.hobbies)}</p></div>`
+          : '';
+
+        const declaration = b.declaration
+          ? `<div class="pt-1">
+              ${heading('Declaration')}
+              <p class="text-slate-700 italic">${esc(b.declaration)}</p>
+              <div class="mt-8 flex items-end justify-between text-xs font-semibold text-slate-700">
+                <div>
+                  <div>Place: ${esc(data.location || '___________')}</div>
+                  <div class="mt-1">Date: ________________</div>
+                </div>
+                <div class="text-right">
+                  <div class="w-36 border-b border-slate-400 mb-1"></div>
+                  <div>(${esc(data.name || 'Signature')})</div>
+                </div>
+              </div>
+            </div>`
+          : '';
+
+        return { particulars, edu, hobbies, declaration, rows };
+      }
+
+      // Master Preview Renderer Supporting All 10 Designs
+      function renderPreview() {
+        const paper = document.getElementById('paper-preview');
+        const accent = data.accent || '#1e293b';
+        const tpl = data.template || 'classic';
+        const isResume = data.mode === 'resume';
+        const sizeCls = data.fontSize === 'sm' ? 'text-[12px]' : data.fontSize === 'lg' ? 'text-[14.5px]' : 'text-[13px]';
+        const fontCls = tpl === 'editorial' ? 'font-serif-pro' : '';
+        const spaceCls = tpl === 'compact' ? 'space-y-3' : 'space-y-4';
+
+        const contacts = [data.email, data.phone, data.location, data.link, data.website].filter(Boolean);
+        const contactLine = contacts.map(esc).join('  •  ');
+        const photoEl = (extraCls = '') => data.photoDataUrl
+          ? `<img src="${data.photoDataUrl}" alt="Profile" class="w-20 h-20 rounded-xl object-cover border-2 shrink-0 ${extraCls}" style="border-color:${accent}" />`
+          : '';
+
+        // 4. EXECUTIVE SIDEBAR (LEFT) & 5. MODERN SPLIT (RIGHT)
+        if (tpl === 'sidebar-left' || tpl === 'sidebar-right') {
+          const isLeft = tpl === 'sidebar-left';
+          const r = isResume ? buildResumeBlocks(accent, tpl) : null;
+          const b = !isResume ? buildBiodataBlocks(accent, tpl) : null;
+
+          const sideSkills = (data.skills || '').split(',').map((s) => s.trim()).filter(Boolean);
+          const sidePanel = `
+            <aside class="col-span-12 sm:col-span-4 p-6 space-y-5 ${isLeft ? 'text-white' : 'bg-slate-50 text-slate-800 border-l border-slate-200'}" style="${isLeft ? `background-color:${accent}` : ''}">
+              <div class="space-y-2.5">
+                ${data.photoDataUrl ? `<img src="${data.photoDataUrl}" alt="Profile" class="w-24 h-24 rounded-2xl object-cover border-2 ${isLeft ? 'border-white/40' : 'border-slate-300'}" />` : ''}
+                ${isLeft ? `
+                  <h1 class="text-xl font-extrabold leading-tight">${esc(data.name || 'Your Name')}</h1>
+                  <p class="text-xs opacity-90 font-medium">${esc(isResume ? data.role : 'Personal Biodata')}</p>
+                ` : ''}
+              </div>
+
+              <div class="space-y-1.5">
+                <h3 class="text-[10px] font-extrabold uppercase tracking-widest ${isLeft ? 'opacity-75 border-b border-white/20 pb-1' : 'text-slate-500 border-b border-slate-200 pb-1'}">Contact</h3>
+                <div class="space-y-1 text-[11.5px] break-words ${isLeft ? 'opacity-95' : 'text-slate-700'}">
+                  ${contacts.map((c) => `<div>${esc(c)}</div>`).join('')}
+                </div>
+              </div>
+
+              ${sideSkills.length ? `
+                <div class="space-y-1.5">
+                  <h3 class="text-[10px] font-extrabold uppercase tracking-widest ${isLeft ? 'opacity-75 border-b border-white/20 pb-1' : 'text-slate-500 border-b border-slate-200 pb-1'}">Skills</h3>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${sideSkills.map((s) => `<span class="px-2 py-0.5 rounded text-[10.5px] font-medium ${isLeft ? 'bg-white/15 text-white' : 'bg-white border border-slate-200 text-slate-800'}">${esc(s)}</span>`).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${(data.languages || []).length ? `
+                <div class="space-y-1.5">
+                  <h3 class="text-[10px] font-extrabold uppercase tracking-widest ${isLeft ? 'opacity-75 border-b border-white/20 pb-1' : 'text-slate-500 border-b border-slate-200 pb-1'}">Languages</h3>
+                  <div class="space-y-1 text-[11.5px]">
+                    ${data.languages.map((l) => `<div class="flex justify-between"><span>${esc(l.name)}</span><span class="${isLeft ? 'opacity-75' : 'text-slate-500'}">${esc(l.level)}</span></div>`).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${isResume && (data.certifications || []).length ? `
+                <div class="space-y-1.5">
+                  <h3 class="text-[10px] font-extrabold uppercase tracking-widest ${isLeft ? 'opacity-75 border-b border-white/20 pb-1' : 'text-slate-500 border-b border-slate-200 pb-1'}">Certifications</h3>
+                  <div class="space-y-1.5 text-[11px]">
+                    ${data.certifications.map((c) => `<div><div class="font-semibold">${esc(c.name)}</div><div class="${isLeft ? 'opacity-75' : 'text-slate-500'}">${esc(c.issuer)} ${c.year ? '• ' + esc(c.year) : ''}</div></div>`).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </aside>
+          `;
+
+          const mainPanel = `
+            <div class="col-span-12 sm:col-span-8 p-6 sm:p-8 ${spaceCls}">
+              ${!isLeft ? `
+                <div class="pb-3 border-b-2" style="border-color:${accent}">
+                  <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:${accent}">${esc(data.name || 'Your Name')}</h1>
+                  <p class="mt-0.5 text-sm font-semibold text-slate-600">${esc(isResume ? data.role : 'Personal Biodata')}</p>
+                </div>
+              ` : ''}
+              ${isResume
+                ? `${r.summary}${r.exp}${r.edu}${r.proj}${r.awards}`
+                : `${b.particulars}${b.edu}${b.hobbies}${b.declaration}`
+              }
+            </div>
+          `;
+
+          paper.innerHTML = `<div class="grid grid-cols-12 min-h-[820px] ${sizeCls} ${fontCls}">${isLeft ? sidePanel + mainPanel : mainPanel + sidePanel}</div>`;
+          updateAtsScore();
+          return;
+        }
+
+        // SINGLE-COLUMN & SPECIALTY DESIGNS (Classic, Modern, Compact, Editorial, Timeline, Corporate, Creative Stripe, Academic)
+        let headerHtml = '';
+        if (tpl === 'modern') {
+          headerHtml = `
+            <div class="p-6 sm:p-8 text-white flex items-center justify-between gap-4" style="background-color:${accent}">
+              <div class="min-w-0">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">${esc(data.name || 'Your Name')}</h1>
+                <p class="mt-0.5 text-sm font-medium opacity-90">${esc(isResume ? data.role : 'Personal Biodata')}</p>
+                <p class="mt-2 text-xs opacity-90 leading-relaxed">${contactLine}</p>
+              </div>
+              ${photoEl('border-white/50')}
+            </div>`;
+        } else if (tpl === 'editorial' || tpl === 'academic') {
+          headerHtml = `
+            <div class="text-center pb-4 border-b-2 ${tpl === 'editorial' ? 'border-double' : ''}" style="border-color:${accent}">
+              ${data.photoDataUrl ? `<img src="${data.photoDataUrl}" alt="Profile" class="w-20 h-20 rounded-full object-cover mx-auto mb-2.5 border-2" style="border-color:${accent}" />` : ''}
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight" style="color:${accent}">${esc(data.name || 'Your Name')}</h1>
+              <p class="mt-1 text-xs sm:text-sm font-medium text-slate-600">${esc(isResume ? data.role : 'Personal Biodata')}</p>
+              <p class="mt-1.5 text-[11.5px] text-slate-500">${contactLine}</p>
+            </div>`;
+        } else if (tpl === 'corporate') {
+          headerHtml = `
+            <div class="p-4 rounded-lg border-2 flex flex-wrap items-center justify-between gap-4 bg-slate-50/70" style="border-color:${accent}">
+              <div>
+                <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">${esc(data.name || 'Your Name')}</h1>
+                <p class="text-xs font-bold uppercase tracking-wider mt-0.5" style="color:${accent}">${esc(isResume ? data.role : 'Personal Biodata')}</p>
+              </div>
+              <div class="text-right text-[11.5px] text-slate-600 space-y-0.5">
+                ${contacts.map((c) => `<div>${esc(c)}</div>`).join('')}
+              </div>
+            </div>`;
+        } else {
+          headerHtml = `
+            <div class="pb-4 border-b-2 flex items-center justify-between gap-4" style="border-color:${accent}">
+              <div class="min-w-0">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:${accent}">${esc(data.name || 'Your Name')}</h1>
+                <p class="mt-0.5 text-sm font-semibold text-slate-700">${esc(isResume ? data.role : 'Personal Biodata')}</p>
+                <p class="mt-1.5 text-xs text-slate-600">${contactLine}</p>
+              </div>
+              ${photoEl()}
+            </div>`;
+        }
+
+        const bodyHtml = isResume
+          ? (() => {
+              const r = buildResumeBlocks(accent, tpl);
+              return `${r.summary}${r.exp}${r.edu}${r.skills}${r.proj}${r.certs}${r.awards}${r.langs}`;
+            })()
+          : (() => {
+              const b = buildBiodataBlocks(accent, tpl);
+              return `${b.particulars}${b.edu}${b.hobbies}${b.declaration}`;
+            })();
+
+        if (tpl === 'modern') {
+          paper.innerHTML = `<div class="${sizeCls} ${fontCls}">${headerHtml}<div class="p-6 sm:p-8 ${spaceCls}">${bodyHtml}</div></div>`;
+        } else if (tpl === 'creative-strip') {
+          paper.innerHTML = `<div class="flex min-h-[820px] ${sizeCls} ${fontCls}"><div class="w-3 shrink-0" style="background-color:${accent}"></div><div class="flex-1 p-6 sm:p-9 ${spaceCls}">${headerHtml}${bodyHtml}</div></div>`;
+        } else {
+          const pad = tpl === 'compact' ? 'p-5 sm:p-7' : 'p-6 sm:p-10';
+          paper.innerHTML = `<div class="${pad} ${spaceCls} ${sizeCls} ${fontCls}">${headerHtml}${bodyHtml}</div>`;
+        }
+
+        updateAtsScore();
+      }
+
+      // Wire static inputs
+      staticMap.forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          data[key] = e.target.value;
+          persist();
+          renderPreview();
+        });
+      });
+
+      bioMap.forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          data.biodata[key] = e.target.value;
+          persist();
+          renderPreview();
+        });
+      });
+
+      document.getElementById('mode-resume-btn').addEventListener('click', () => {
+        data.mode = 'resume';
+        persist();
+        updateModeUI();
+        renderPreview();
+      });
+
+      document.getElementById('mode-biodata-btn').addEventListener('click', () => {
+        data.mode = 'biodata';
+        persist();
+        updateModeUI();
+        renderPreview();
+      });
+
+      document.getElementById('template-select').addEventListener('change', (e) => {
+        data.template = e.target.value;
+        persist();
+        renderTemplateGallery();
+        renderPreview();
+      });
+
+      document.getElementById('template-gallery').addEventListener('click', (e) => {
+        const card = e.target.closest('.tpl-card');
+        if (!card) return;
+        data.template = card.dataset.tpl;
+        persist();
+        renderTemplateGallery();
+        renderPreview();
+      });
+
+      document.getElementById('font-size-select').addEventListener('change', (e) => {
+        data.fontSize = e.target.value;
+        persist();
+        renderPreview();
+      });
+
+      document.querySelectorAll('.swatch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          data.accent = btn.dataset.color;
+          persist();
+          updateSwatchUI();
+          renderPreview();
+        });
+      });
+
+      document.getElementById('photo-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          data.photoDataUrl = reader.result;
+          persist();
+          populateStaticInputs();
+          renderPreview();
+          showToast('Photo added to preview!');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('remove-photo-btn').addEventListener('click', () => {
+        data.photoDataUrl = '';
+        persist();
+        populateStaticInputs();
+        renderPreview();
+      });
+
+      // Dynamic list handlers
+      document.getElementById('add-exp-btn').addEventListener('click', () => {
+        data.experience.push({ id: Date.now(), title: 'New Role', company: 'Company Name', period: '2025 – Present', bullets: 'Key achievement or responsibility.' });
+        persist();
+        renderExpEditors();
+        renderPreview();
+      });
+
+      document.getElementById('exp-editor-list').addEventListener('input', (e) => {
+        const inp = e.target.closest('.exp-inp');
+        if (!inp) return;
+        const idx = parseInt(inp.dataset.idx, 10);
+        if (data.experience[idx]) {
+          data.experience[idx][inp.dataset.key] = inp.value;
+          persist();
+          renderPreview();
+        }
+      });
+
+      document.getElementById('exp-editor-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.del-exp');
+        if (!btn) return;
+        data.experience.splice(parseInt(btn.dataset.idx, 10), 1);
+        persist();
+        renderExpEditors();
+        renderPreview();
+      });
+
+      document.getElementById('add-edu-btn').addEventListener('click', () => {
+        data.education.push({ id: Date.now(), degree: 'Degree / Diploma', school: 'Institute Name', period: '2021 – 2024', score: '85%' });
+        persist();
+        renderEduEditors();
+        renderPreview();
+      });
+
+      document.getElementById('edu-editor-list').addEventListener('input', (e) => {
+        const inp = e.target.closest('.edu-inp');
+        if (!inp) return;
+        const idx = parseInt(inp.dataset.idx, 10);
+        if (data.education[idx]) {
+          data.education[idx][inp.dataset.key] = inp.value;
+          persist();
+          renderPreview();
+        }
+      });
+
+      document.getElementById('edu-editor-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.del-edu');
+        if (!btn) return;
+        data.education.splice(parseInt(btn.dataset.idx, 10), 1);
+        persist();
+        renderEduEditors();
+        renderPreview();
+      });
+
+      document.getElementById('add-proj-btn').addEventListener('click', () => {
+        data.projects.push({ id: Date.now(), name: 'Project Title', detail: 'Brief description of what you built.' });
+        persist();
+        renderProjEditors();
+        renderPreview();
+      });
+
+      document.getElementById('proj-editor-list').addEventListener('input', (e) => {
+        const inp = e.target.closest('.proj-inp');
+        if (!inp) return;
+        const idx = parseInt(inp.dataset.idx, 10);
+        if (data.projects[idx]) {
+          data.projects[idx][inp.dataset.key] = inp.value;
+          persist();
+          renderPreview();
+        }
+      });
+
+      document.getElementById('proj-editor-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.del-proj');
+        if (!btn) return;
+        data.projects.splice(parseInt(btn.dataset.idx, 10), 1);
+        persist();
+        renderProjEditors();
+        renderPreview();
+      });
+
+      document.getElementById('add-cert-btn').addEventListener('click', () => {
+        if (!data.certifications) data.certifications = [];
+        data.certifications.push({ id: Date.now(), name: 'Certification Name', issuer: 'Platform', year: '2025' });
+        persist();
+        renderCertEditors();
+        renderPreview();
+      });
+
+      document.getElementById('cert-editor-list').addEventListener('input', (e) => {
+        const inp = e.target.closest('.cert-inp');
+        if (!inp) return;
+        const idx = parseInt(inp.dataset.idx, 10);
+        if (data.certifications[idx]) {
+          data.certifications[idx][inp.dataset.key] = inp.value;
+          persist();
+          renderPreview();
+        }
+      });
+
+      document.getElementById('cert-editor-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.del-cert');
+        if (!btn) return;
+        data.certifications.splice(parseInt(btn.dataset.idx, 10), 1);
+        persist();
+        renderCertEditors();
+        renderPreview();
+      });
+
+      document.getElementById('add-lang-btn').addEventListener('click', () => {
+        if (!data.languages) data.languages = [];
+        data.languages.push({ id: Date.now(), name: 'Language', level: 'Fluent' });
+        persist();
+        renderLangEditors();
+        renderPreview();
+      });
+
+      document.getElementById('lang-editor-list').addEventListener('input', (e) => {
+        const inp = e.target.closest('.lang-inp');
+        if (!inp) return;
+        const idx = parseInt(inp.dataset.idx, 10);
+        if (data.languages[idx]) {
+          data.languages[idx][inp.dataset.key] = inp.value;
+          persist();
+          renderPreview();
+        }
+      });
+
+      document.getElementById('lang-editor-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.del-lang');
+        if (!btn) return;
+        data.languages.splice(parseInt(btn.dataset.idx, 10), 1);
+        persist();
+        renderLangEditors();
+        renderPreview();
+      });
+
+      document.getElementById('reset-sample-btn').addEventListener('click', () => {
+        data = getDefaultData();
+        persist();
+        populateStaticInputs();
+        renderExpEditors();
+        renderEduEditors();
+        renderProjEditors();
+        renderCertEditors();
+        renderLangEditors();
+        renderPreview();
+        showToast('Reset to sample template!');
+      });
+
+      document.getElementById('clear-all-btn').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        if (!clearConfirmArmed) {
+          clearConfirmArmed = true;
+          btn.textContent = 'Confirm Clear?';
+          setTimeout(() => {
+            clearConfirmArmed = false;
+            btn.textContent = 'Clear All';
+          }, 3000);
+          return;
+        }
+        clearConfirmArmed = false;
+        btn.textContent = 'Clear All';
+        data = {
+          mode: data.mode,
+          template: data.template,
+          fontSize: data.fontSize,
+          accent: data.accent,
+          photoDataUrl: '',
+          name: '',
+          role: '',
+          email: '',
+          phone: '',
+          location: '',
+          link: '',
+          website: '',
+          summary: '',
+          skills: '',
+          awards: '',
+          experience: [],
+          education: [],
+          projects: [],
+          certifications: [],
+          languages: [],
+          biodata: {
+            dob: '', gender: '', father: '', mother: '', nationality: '',
+            marital: '', blood: '', occupation: '', languages: '', address: '', hobbies: '', declaration: ''
+          }
+        };
+        persist();
+        populateStaticInputs();
+        renderExpEditors();
+        renderEduEditors();
+        renderProjEditors();
+        renderCertEditors();
+        renderLangEditors();
+        renderPreview();
+        showToast('All fields cleared!');
+      });
+
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'snapresume-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Backup JSON downloaded!');
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+            data = Object.assign(getDefaultData(), parsed);
+            data.biodata = Object.assign(getDefaultData().biodata, parsed.biodata || {});
+            persist();
+            populateStaticInputs();
+            renderExpEditors();
+            renderEduEditors();
+            renderProjEditors();
+            renderCertEditors();
+            renderLangEditors();
+            renderPreview();
+            showToast('Backup loaded successfully!');
+          } catch (err) {
+            showToast('Could not read that JSON backup file.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('print-pdf-btn').addEventListener('click', () => {
+        window.print();
+      });
+
+      if (window.lucide) window.lucide.createIcons();
+      populateStaticInputs();
+      renderExpEditors();
+      renderEduEditors();
+      renderProjEditors();
+      renderCertEditors();
+      renderLangEditors();
+      renderPreview();
+    })();
+  </script>
+
+  <!-- ADSENSE_SLOT_TOOL: After AdSense approval, uncomment and paste your responsive <ins class="adsbygoogle"> unit below
+  <div class="max-w-5xl mx-auto px-4 py-4 text-center no-print">
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+  -->
+  <div class="no-print print:hidden border-t border-slate-200 bg-white/80 py-4 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+      <a href="index.html" class="font-semibold text-slate-700 hover:text-indigo-600">All Tools</a>
+      <a href="about.html" class="hover:text-indigo-600">About</a>
+      <a href="privacy-policy.html" class="hover:text-indigo-600">Privacy Policy</a>
+      <a href="terms.html" class="hover:text-indigo-600">Terms of Use</a>
+      <a href="contact.html" class="hover:text-indigo-600">Contact</a>
+    </div>
+  </div>
+</body>
+</html>

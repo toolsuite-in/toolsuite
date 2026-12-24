@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ToolSuite — Free, Fast &amp; Private Everyday Web Tools</title>
+  <meta name="description" content="Free browser-based micro-tools: Exact-Size Image Compressor (QuickKB), EMI & SIP Calculator (FinCalc), All-India CGPA Calculator (GradePulse), and 10-Design ATS Resume Builder (SnapResume)." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .hero-mesh {
+      background-color: #0f172a;
+      background-image:
+        radial-gradient(at 18% 20%, rgba(79, 70, 229, 0.35) 0px, transparent 50%),
+        radial-gradient(at 82% 15%, rgba(16, 185, 129, 0.28) 0px, transparent 48%),
+        radial-gradient(at 50% 90%, rgba(37, 99, 235, 0.25) 0px, transparent 55%);
+    }
+  </style>
+  <!-- ADSENSE_HEAD_SCRIPT: Paste your Google AdSense Auto Ads script here after approval -->
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-slate-900">ToolSuite</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">4 Free Tools</span>
+        </div>
+      </div>
+      <nav class="flex items-center gap-4 sm:gap-5 text-xs sm:text-sm font-medium text-slate-600">
+        <a href="#tools-grid" class="hover:text-indigo-600 transition-colors">Tools</a>
+        <a href="about.html" class="hover:text-indigo-600 transition-colors">About</a>
+        <a href="privacy-policy.html" class="hidden sm:inline hover:text-indigo-600 transition-colors">Privacy</a>
+        <a href="contact.html" class="hover:text-indigo-600 transition-colors">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- Premium Hero -->
+    <section class="hero-mesh text-white py-14 sm:py-20 px-4 sm:px-6">
+      <div class="max-w-4xl mx-auto text-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-indigo-200 mb-5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+          100% Free • No Sign-Up • Runs Locally in Your Browser
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+          Fast, Private Everyday Tools — <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-sky-300 to-emerald-300">Zero Clutter</span>
+        </h1>
+        <p class="mt-4 text-sm sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
+          Compress exam photos to exact KB sizes, plan EMIs &amp; SIP wealth, convert CGPA across 35+ Indian universities, or build a 10-design ATS resume—all in seconds.
+        </p>
+
+        <!-- Search & Filter Bar -->
+        <div class="mt-8 max-w-xl mx-auto relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="tool-search" type="text" placeholder="Search tools (e.g. 20KB photo, EMI, CGPA, resume, biodata)..." class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium shadow-xl focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+
+        <div id="category-pills" class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold">
+          <button type="button" data-cat="all" class="cat-pill px-3.5 py-1.5 rounded-full bg-white text-slate-900 shadow-sm">All Tools (4)</button>
+          <button type="button" data-cat="images" class="cat-pill px-3.5 py-1.5 rounded-full bg-white/10 text-slate-200 hover:bg-white/20">Images</button>
+          <button type="button" data-cat="finance" class="cat-pill px-3.5 py-1.5 rounded-full bg-white/10 text-slate-200 hover:bg-white/20">Finance</button>
+          <button type="button" data-cat="students" class="cat-pill px-3.5 py-1.5 rounded-full bg-white/10 text-slate-200 hover:bg-white/20">Students</button>
+          <button type="button" data-cat="career" class="cat-pill px-3.5 py-1.5 rounded-full bg-white/10 text-slate-200 hover:bg-white/20">Career</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tools Grid -->
+    <section id="tools-grid" class="max-w-6xl mx-auto px-4 sm:px-6 -mt-8 pb-14">
+      <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+      <div id="empty-state" class="hidden text-center py-12 bg-white rounded-2xl border border-slate-200 text-sm text-slate-500">
+        No matching tool found. Try searching "photo", "EMI", "CGPA", or "resume".
+      </div>
+    </section>
+
+
+    <!-- ADSENSE_SLOT_HOME: After AdSense approval, uncomment and paste your responsive <ins class="adsbygoogle"> unit below
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-8 text-center">
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+    -->
+    <!-- Why Section -->
+    <section id="why-section" class="bg-white border-t border-slate-200 py-14 px-4 sm:px-6">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 text-center">Built for Speed, Privacy &amp; Everyday Clarity</h2>
+        <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3">
+              <i data-lucide="lock" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm">100% Client-Side Privacy</h3>
+            <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">Photos, resumes, and financial numbers never leave your device. Everything computes directly inside your browser.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm">Instant Results, Zero Sign-Up</h3>
+            <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">No accounts, no paywalls, and no watermarks. Open any tool and download clean PDFs, CSVs, or resized JPGs immediately.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center mb-3">
+              <i data-lucide="smartphone" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm">Mobile &amp; Desktop Ready</h3>
+            <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">Responsive layouts designed for quick form uploads on your phone or detailed planning on a laptop.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 py-8 px-4 sm:px-6 text-xs">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div><strong class="text-white">ToolSuite</strong> • Free Private Micro-Tools Hub • Ready for GitHub Pages &amp; Cloudflare Pages</div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="about.html" class="hover:text-white transition-colors">About</a>
+        <a href="privacy-policy.html" class="hover:text-white transition-colors">Privacy Policy</a>
+        <a href="terms.html" class="hover:text-white transition-colors">Terms of Use</a>
+        <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const TOOLS = [
+        {
+          id: 'quickkb',
+          name: 'QuickKB — Image Compressor & Resizer',
+          category: 'images',
+          badge: 'Images • Exam Forms',
+          file: 'image-compressor.html',
+          icon: 'minimize-2',
+          gradient: 'from-indigo-600 to-violet-600',
+          desc: 'Compress photos and signatures to exact KB targets (10KB, 20KB, 50KB, 100KB) with 90° rotation, Ctrl+V paste, and crisp B&W signature enhancement.',
+          highlights: ['One-click 10KB, 20KB, 50KB, 100KB, 200KB presets', '90° Rotate & Signature B&W Boost for clean exam scans', 'Side-by-side live comparison & session history']
+        },
+        {
+          id: 'fincalc',
+          name: 'FinCalc — EMI, Loan & SIP Calculator',
+          category: 'finance',
+          badge: 'Finance • Wealth',
+          file: 'emi-sip-calculator.html',
+          icon: 'calculator',
+          gradient: 'from-emerald-600 to-teal-600',
+          desc: 'Calculate loan EMIs, prepayment savings, income affordability, SIP + Lumpsum step-up returns, and compare two bank loan offers side by side.',
+          highlights: ['EMI Affordability check & Extra Prepayment savings', 'SIP + Initial Lumpsum + Annual Step-Up growth chart', 'Year-by-year repayment schedule with CSV export']
+        },
+        {
+          id: 'gradepulse',
+          name: 'GradePulse — All-India CGPA & SGPA Calculator',
+          category: 'students',
+          badge: 'Students • 35+ Universities',
+          file: 'cgpa-calculator.html',
+          icon: 'graduation-cap',
+          gradient: 'from-blue-600 to-indigo-600',
+          desc: 'Convert CGPA to percentage across 35+ Indian universities (CBSE, DU, Gauhati, Dibrugarh, VTU, Mumbai, SPPU, Anna, AKTU, MAKAUT) with step-by-step math.',
+          highlights: ['Searchable 35+ Indian university & custom formula picker', 'Multi-semester SGPA → CGPA tracker with trend chart', 'Subject-wise SGPA and Marks → % & CGPA tabs']
+        },
+        {
+          id: 'snapresume',
+          name: 'SnapResume — 10-Design ATS Resume & Biodata',
+          category: 'career',
+          badge: 'Career • 10 Pro Designs',
+          file: 'resume-builder.html',
+          icon: 'file-text',
+          gradient: 'from-slate-800 to-indigo-900',
+          desc: 'Create an ATS-friendly resume or personal biodata with 10 professional layouts, live ATS completeness score, custom colors, and crisp A4 PDF export.',
+          highlights: ['10 visual designs (Sidebar, Banner, Serif, Timeline, Academic CV)', 'Dual ATS Resume + Personal Biodata modes with photo upload', 'Auto-saves locally + Load/Save JSON backup & clean PDF print']
+        }
+      ];
+
+      let activeCategory = 'all';
+      let searchQuery = '';
+
+      const cardsContainer = document.getElementById('cards-container');
+      const emptyState = document.getElementById('empty-state');
+      const searchInput = document.getElementById('tool-search');
+
+      function renderCards() {
+        const q = searchQuery.trim().toLowerCase();
+        const list = TOOLS.filter((t) => {
+          const matchCat = activeCategory === 'all' || t.category === activeCategory;
+          const matchQ = !q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.badge.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        cardsContainer.innerHTML = '';
+        emptyState.classList.toggle('hidden', list.length > 0);
+
+        list.forEach((t) => {
+          const card = document.createElement('div');
+          card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all p-6 flex flex-col justify-between gap-4';
+          card.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${t.gradient} text-white flex items-center justify-center shadow-sm">
+                  <i data-lucide="${t.icon}" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">${t.badge}</span>
+              </div>
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">${t.name}</h2>
+                <p class="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">${t.desc}</p>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-[11px] font-medium text-emerald-700">100% Free • Private</span>
+              <a href="${t.file}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold transition-colors">
+                Open Tool
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          `;
+          cardsContainer.appendChild(card);
+        });
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderCards();
+      });
+
+      document.getElementById('category-pills').addEventListener('click', (e) => {
+        const btn = e.target.closest('.cat-pill');
+        if (!btn) return;
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll('.cat-pill').forEach((b) => {
+          b.className = b === btn
+            ? 'cat-pill px-3.5 py-1.5 rounded-full bg-white text-slate-900 shadow-sm'
+            : 'cat-pill px-3.5 py-1.5 rounded-full bg-white/10 text-slate-200 hover:bg-white/20';
+        });
+        renderCards();
+      });
+
+      renderCards();
+    })();
+  </script>
+</body>
+</html>

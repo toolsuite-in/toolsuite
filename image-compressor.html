@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickKB — Exact-Size Image Compressor, Resizer &amp; Signature Enhancer</title>
+  <meta name="description" content="Free online tool to compress and resize images to exact file sizes like 10KB, 20KB, 50KB, or 100KB directly in your browser. Includes 90° rotate and crisp B&W signature enhancer." />
+  <meta property="og:title" content="QuickKB — Exact-Size Image Compressor & Resizer" />
+  <meta property="og:description" content="Resize photos and signatures to 10KB, 20KB, 50KB, or 100KB locally in your browser with zero uploads." />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .drop-zone-active {
+      border-color: #4f46e5 !important;
+      background-color: #eef2ff !important;
+    }
+    .checkerboard {
+      background-color: #f1f5f9;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+    input[type="range"] {
+      accent-color: #4f46e5;
+    }
+    .faq-content { display: none; }
+    .faq-item.open .faq-content { display: block; }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); }
+  </style>
+  <!-- ADSENSE_HEAD_SCRIPT: Paste your Google AdSense Auto Ads script here after approval -->
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <a href="index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors mr-1">← All Tools</a>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="minimize-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-slate-900">QuickKB</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">100% Private</span>
+        </div>
+      </div>
+      <nav class="flex items-center gap-4 text-sm font-medium text-slate-600">
+        <a href="#tool-section" class="hover:text-indigo-600 transition-colors">Compressor</a>
+        <a href="#how-it-works" class="hidden sm:inline hover:text-indigo-600 transition-colors">How It Works</a>
+        <a href="#faq-section" class="hover:text-indigo-600 transition-colors">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <main class="flex-1">
+    <!-- Hero -->
+    <section class="pt-8 pb-6 px-4 sm:px-6">
+      <div class="max-w-4xl mx-auto text-center">
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+          Compress Images to an <span class="text-indigo-600">Exact KB Size</span>
+        </h1>
+        <p class="mt-2.5 text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
+          Resize photos and signatures to 10KB, 20KB, 50KB, 100KB, or any custom size—with 90° rotation and crisp B&amp;W signature enhancement. Runs 100% locally in your browser.
+        </p>
+      </div>
+    </section>
+
+    <!-- Main Tool Workspace -->
+    <section id="tool-section" class="px-4 sm:px-6 pb-12">
+      <div class="max-w-6xl mx-auto">
+        <!-- Upload Card -->
+        <div id="upload-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10">
+          <div id="drop-zone" class="border-2 border-dashed border-slate-300 rounded-xl p-8 sm:p-12 text-center transition-all cursor-pointer hover:border-indigo-400 hover:bg-slate-50/80">
+            <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+              <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+            </div>
+            <h2 class="text-lg font-semibold text-slate-900">Drop your image here, paste (Ctrl+V), or click to browse</h2>
+            <p class="mt-1 text-sm text-slate-500">Supports JPG, PNG, and WebP • Unlimited free compressions • Zero server uploads</p>
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button id="browse-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-colors">
+                <i data-lucide="image-plus" class="w-4 h-4"></i>
+                Select Image
+              </button>
+              <button id="sample-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition-colors">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                Try Sample Photo
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
+            <span class="font-medium text-slate-700 mr-1">Popular targets:</span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Signature 10 KB</span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Passport Photo 20 KB</span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Exam Form 50 KB</span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">ID / Document 100 KB</span>
+          </div>
+        </div>
+
+        <!-- Editor Workspace -->
+        <div id="editor-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Controls Panel -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div class="min-w-0">
+                <p id="file-name-display" class="text-sm font-semibold text-slate-900 truncate">photo.jpg</p>
+                <p id="orig-meta-display" class="text-xs text-slate-500">0 KB • 0 × 0 px</p>
+              </div>
+              <button id="change-image-btn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                Change
+              </button>
+            </div>
+
+            <!-- Quick Image Adjustments (Rotate + Signature B&W Enhance) -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="rotate-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:border-indigo-400 text-xs font-semibold text-slate-700 transition-colors">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                Rotate 90°
+              </button>
+              <button id="sig-enhance-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:border-indigo-400 text-xs font-semibold text-slate-700 transition-colors">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                Signature B&amp;W Boost
+              </button>
+            </div>
+
+            <!-- Mode Tabs -->
+            <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 text-xs font-semibold">
+              <button id="mode-exact-btn" type="button" class="py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition-all">
+                Exact Target KB
+              </button>
+              <button id="mode-manual-btn" type="button" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                Manual Quality
+              </button>
+            </div>
+
+            <!-- Exact KB Controls -->
+            <div id="exact-controls" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Quick Form Presets</label>
+                <div id="preset-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <button type="button" data-kb="10" data-maxw="240" data-maxh="120" class="preset-btn px-2.5 py-2 rounded-xl border border-slate-200 text-left hover:border-indigo-400 transition-all">
+                    <div class="text-xs font-bold text-slate-900">10 KB</div>
+                    <div class="text-[11px] text-slate-500">Signature</div>
+                  </button>
+                  <button type="button" data-kb="20" data-maxw="240" data-maxh="300" class="preset-btn px-2.5 py-2 rounded-xl border border-slate-200 text-left hover:border-indigo-400 transition-all">
+                    <div class="text-xs font-bold text-slate-900">20 KB</div>
+                    <div class="text-[11px] text-slate-500">Passport</div>
+                  </button>
+                  <button type="button" data-kb="50" data-maxw="500" data-maxh="600" class="preset-btn px-2.5 py-2 rounded-xl border border-indigo-600 bg-indigo-50/70 text-left transition-all">
+                    <div class="text-xs font-bold text-indigo-700">50 KB</div>
+                    <div class="text-[11px] text-indigo-600">Exam Form</div>
+                  </button>
+                  <button type="button" data-kb="100" data-maxw="1000" data-maxh="1000" class="preset-btn px-2.5 py-2 rounded-xl border border-slate-200 text-left hover:border-indigo-400 transition-all">
+                    <div class="text-xs font-bold text-slate-900">100 KB</div>
+                    <div class="text-[11px] text-slate-500">ID / Doc</div>
+                  </button>
+                  <button type="button" data-kb="200" data-maxw="1280" data-maxh="1280" class="preset-btn px-2.5 py-2 rounded-xl border border-slate-200 text-left hover:border-indigo-400 transition-all">
+                    <div class="text-xs font-bold text-slate-900">200 KB</div>
+                    <div class="text-[11px] text-slate-500">Web Upload</div>
+                  </button>
+                  <button type="button" data-kb="500" data-maxw="1920" data-maxh="1920" class="preset-btn px-2.5 py-2 rounded-xl border border-slate-200 text-left hover:border-indigo-400 transition-all">
+                    <div class="text-xs font-bold text-slate-900">500 KB</div>
+                    <div class="text-[11px] text-slate-500">High Detail</div>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label for="target-kb-input" class="block text-xs font-semibold text-slate-700 mb-1.5">Target Max Size (KB)</label>
+                <div class="relative">
+                  <input id="target-kb-input" type="number" min="2" max="5000" step="1" value="50" class="w-full pl-3.5 pr-12 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">KB</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Manual Quality Controls -->
+            <div id="manual-controls" class="hidden space-y-3">
+              <div class="flex items-center justify-between">
+                <label for="quality-slider" class="text-xs font-semibold text-slate-700">Compression Quality</label>
+                <span id="quality-value-label" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">80%</span>
+              </div>
+              <input id="quality-slider" type="range" min="10" max="100" value="80" class="w-full cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <span>Smallest file</span>
+                <span>Balanced</span>
+                <span>Best quality</span>
+              </div>
+            </div>
+
+            <!-- Output Format & Dimensions -->
+            <div class="pt-3 border-t border-slate-100 space-y-4">
+              <div>
+                <label for="format-select" class="block text-xs font-semibold text-slate-700 mb-1.5">Output Format</label>
+                <select id="format-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="image/jpeg">JPEG (.jpg) — Best for forms &amp; exact KB</option>
+                  <option value="image/webp">WebP (.webp) — Modern &amp; smallest size</option>
+                  <option value="image/png">PNG (.png) — Lossless (resizes dimensions)</option>
+                </select>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs font-semibold text-slate-700">Max Dimensions (Optional)</label>
+                  <div class="flex items-center gap-3">
+                    <button id="clear-dims-btn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:underline">Clear</button>
+                    <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
+                      <input id="lock-aspect" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                      Lock ratio
+                    </label>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="relative">
+                    <input id="max-width-input" type="number" min="20" max="8000" placeholder="Auto" class="w-full pl-3 pr-9 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">W px</span>
+                  </div>
+                  <div class="relative">
+                    <input id="max-height-input" type="number" min="20" max="8000" placeholder="Auto" class="w-full pl-3 pr-9 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">H px</span>
+                  </div>
+                </div>
+                <p class="mt-1.5 text-[11px] text-slate-500">Leave blank to keep original dimensions unless scaling is needed to hit your target KB.</p>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+              <button id="compress-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-colors">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+                Compress Now
+              </button>
+              <button id="download-btn" type="button" disabled class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold text-sm shadow-sm transition-colors">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Download
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Preview & Results Panel -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="grid grid-cols-3 gap-3">
+              <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+                <div class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Original</div>
+                <div id="stat-orig-size" class="mt-1 text-base sm:text-lg font-bold text-slate-900">—</div>
+                <div id="stat-orig-dims" class="text-[11px] text-slate-500">—</div>
+              </div>
+              <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+                <div class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Compressed</div>
+                <div id="stat-new-size" class="mt-1 text-base sm:text-lg font-bold text-indigo-600">—</div>
+                <div id="stat-new-dims" class="text-[11px] text-slate-500">—</div>
+              </div>
+              <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+                <div class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Saved</div>
+                <div id="stat-saved" class="mt-1 text-base sm:text-lg font-bold text-emerald-600">—</div>
+                <div id="stat-quality" class="text-[11px] text-slate-500">—</div>
+              </div>
+            </div>
+
+            <div id="status-banner" class="hidden rounded-xl px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-2"></div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-700">Live Preview</span>
+                <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium">
+                  <button id="view-split-btn" type="button" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm">Side-by-Side</button>
+                  <button id="view-single-btn" type="button" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900">Compressed</button>
+                </div>
+              </div>
+
+              <div id="preview-container" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div id="orig-preview-box" class="space-y-1.5">
+                  <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                    <span>ORIGINAL</span>
+                    <span id="badge-orig"></span>
+                  </div>
+                  <div class="checkerboard rounded-xl border border-slate-200 h-60 sm:h-72 flex items-center justify-center overflow-hidden p-2">
+                    <img id="orig-img" alt="Original preview" class="max-w-full max-h-full object-contain rounded" />
+                  </div>
+                </div>
+                <div id="comp-preview-box" class="space-y-1.5">
+                  <div class="flex items-center justify-between text-[11px] font-semibold text-indigo-600">
+                    <span>COMPRESSED</span>
+                    <span id="badge-comp"></span>
+                  </div>
+                  <div class="checkerboard rounded-xl border border-indigo-200 h-60 sm:h-72 flex items-center justify-center overflow-hidden p-2 relative">
+                    <img id="comp-img" alt="Compressed preview" class="max-w-full max-h-full object-contain rounded" />
+                    <div id="processing-overlay" class="hidden absolute inset-0 bg-white/80 backdrop-blur-[1px] flex flex-col items-center justify-center gap-2 text-indigo-600">
+                      <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
+                      <span class="text-xs font-semibold">Optimizing size...</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="history-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Recent Outputs (This Session)</h3>
+                <button id="clear-history-btn" type="button" class="text-xs text-slate-500 hover:text-rose-600 font-medium">Clear</button>
+              </div>
+              <div id="history-list" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="bg-white border-t border-slate-200 py-12 px-4 sm:px-6">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 text-center">How QuickKB Hits Your Exact Target Size</h2>
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3">
+              <i data-lucide="sliders" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-semibold text-slate-900 text-sm">1. Pick a KB Target</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-slate-600">Choose a one-click form preset like 10KB for signatures, 20KB for passport photos, 50KB for exam portals, or type any custom KB limit.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3">
+              <i data-lucide="cpu" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-semibold text-slate-900 text-sm">2. Rotate, Enhance &amp; Compress</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-slate-600">Fix sideways mobile photos with one tap, turn dim paper signatures into sharp black-on-white scans, and let smart binary search keep maximum clarity.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-semibold text-slate-900 text-sm">3. Zero Server Uploads</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-slate-600">Every pixel is processed locally inside your browser using HTML5 Canvas. Sensitive IDs, signatures, and photos stay completely private.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq-section" class="py-12 px-4 sm:px-6 bg-slate-50 border-t border-slate-200">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 text-center mb-6">Frequently Asked Questions</h2>
+        <div class="space-y-3" id="faq-list">
+          <div class="faq-item bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-semibold text-sm text-slate-900 hover:bg-slate-50">
+              <span>Are my photos uploaded to a server?</span>
+              <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-slate-500 transition-transform"></i>
+            </button>
+            <div class="faq-content px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              No. QuickKB runs 100% locally in your web browser using JavaScript and HTML5 Canvas. Your images are never sent over the internet or stored anywhere.
+            </div>
+          </div>
+          <div class="faq-item bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-semibold text-sm text-slate-900 hover:bg-slate-50">
+              <span>Which format is best for exam and government application forms?</span>
+              <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-slate-500 transition-transform"></i>
+            </button>
+            <div class="faq-content px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Choose <strong>JPEG (.jpg)</strong>. Almost all exam, passport, and job portals accept JPG files, and JPEG gives the smoothest balance between tiny KB sizes and sharp facial or signature details.
+            </div>
+          </div>
+          <div class="faq-item bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-semibold text-sm text-slate-900 hover:bg-slate-50">
+              <span>Why did the pixel dimensions shrink on a very small KB target?</span>
+              <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-slate-500 transition-transform"></i>
+            </button>
+            <div class="faq-content px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              When a large photo (like 4000×3000 px) needs to fit under 20KB or 50KB, lowering quality alone isn't enough. QuickKB automatically scales dimensions proportionally so the file strictly meets your KB limit without looking overly blocky.
+            </div>
+          </div>
+          <div class="faq-item bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-semibold text-sm text-slate-900 hover:bg-slate-50">
+              <span>Can I compress the same photo into multiple sizes?</span>
+              <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-slate-500 transition-transform"></i>
+            </button>
+            <div class="faq-content px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Yes. Just click a different preset (for example, 20KB then 50KB) and compress again. Every version you generate during your visit is saved in the Recent Outputs list below the preview for quick re-downloading.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-6 px-4 sm:px-6 text-center text-xs text-slate-500">
+    QuickKB • Free Client-Side Image Compressor &amp; Resizer • Built for fast, private form &amp; web uploads
+  </footer>
+
+  <script>
+    (function () {
+      const state = {
+        originalFile: null,
+        originalName: '',
+        originalSize: 0,
+        originalImg: null,
+        originalUrl: null,
+        rotation: 0, // 0, 90, 180, 270
+        sigEnhance: false,
+        compressedBlob: null,
+        compressedUrl: null,
+        compressedWidth: 0,
+        compressedHeight: 0,
+        compressedQuality: 0,
+        mode: 'exact',
+        viewMode: 'split',
+        history: []
+      };
+
+      const els = {
+        uploadCard: document.getElementById('upload-card'),
+        editorWorkspace: document.getElementById('editor-workspace'),
+        dropZone: document.getElementById('drop-zone'),
+        fileInput: document.getElementById('file-input'),
+        browseBtn: document.getElementById('browse-btn'),
+        sampleBtn: document.getElementById('sample-btn'),
+        changeImageBtn: document.getElementById('change-image-btn'),
+        rotateBtn: document.getElementById('rotate-btn'),
+        sigEnhanceBtn: document.getElementById('sig-enhance-btn'),
+        clearDimsBtn: document.getElementById('clear-dims-btn'),
+        fileNameDisplay: document.getElementById('file-name-display'),
+        origMetaDisplay: document.getElementById('orig-meta-display'),
+        modeExactBtn: document.getElementById('mode-exact-btn'),
+        modeManualBtn: document.getElementById('mode-manual-btn'),
+        exactControls: document.getElementById('exact-controls'),
+        manualControls: document.getElementById('manual-controls'),
+        presetBtns: document.querySelectorAll('.preset-btn'),
+        targetKbInput: document.getElementById('target-kb-input'),
+        qualitySlider: document.getElementById('quality-slider'),
+        qualityValueLabel: document.getElementById('quality-value-label'),
+        formatSelect: document.getElementById('format-select'),
+        lockAspect: document.getElementById('lock-aspect'),
+        maxWidthInput: document.getElementById('max-width-input'),
+        maxHeightInput: document.getElementById('max-height-input'),
+        compressBtn: document.getElementById('compress-btn'),
+        downloadBtn: document.getElementById('download-btn'),
+        statOrigSize: document.getElementById('stat-orig-size'),
+        statOrigDims: document.getElementById('stat-orig-dims'),
+        statNewSize: document.getElementById('stat-new-size'),
+        statNewDims: document.getElementById('stat-new-dims'),
+        statSaved: document.getElementById('stat-saved'),
+        statQuality: document.getElementById('stat-quality'),
+        statusBanner: document.getElementById('status-banner'),
+        viewSplitBtn: document.getElementById('view-split-btn'),
+        viewSingleBtn: document.getElementById('view-single-btn'),
+        previewContainer: document.getElementById('preview-container'),
+        origPreviewBox: document.getElementById('orig-preview-box'),
+        origImg: document.getElementById('orig-img'),
+        compImg: document.getElementById('comp-img'),
+        badgeOrig: document.getElementById('badge-orig'),
+        badgeComp: document.getElementById('badge-comp'),
+        processingOverlay: document.getElementById('processing-overlay'),
+        historyPanel: document.getElementById('history-panel'),
+        historyList: document.getElementById('history-list'),
+        clearHistoryBtn: document.getElementById('clear-history-btn'),
+        toastContainer: document.getElementById('toast-container')
+      };
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return '0 KB';
+        if (bytes < 1024) return bytes + ' B';
+        const kb = bytes / 1024;
+        if (kb < 1024) return kb.toFixed(1) + ' KB';
+        return (kb / 1024).toFixed(2) + ' MB';
+      }
+
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'success'
+            ? 'bg-emerald-600 text-white'
+            : 'bg-slate-900 text-white';
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium ${colors} transition-all duration-200 opacity-0 translate-y-2`;
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 220);
+        }, 2600);
+      }
+
+      function canvasToBlob(canvas, mimeType, quality) {
+        return new Promise((resolve) => {
+          canvas.toBlob((blob) => resolve(blob), mimeType, quality);
+        });
+      }
+
+      function getOrientedDims(img) {
+        const swapped = state.rotation === 90 || state.rotation === 270;
+        return {
+          origW: swapped ? img.naturalHeight : img.naturalWidth,
+          origH: swapped ? img.naturalWidth : img.naturalHeight
+        };
+      }
+
+      function drawToCanvas(img, width, height, mimeType) {
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(width));
+        canvas.height = Math.max(1, Math.round(height));
+        const ctx = canvas.getContext('2d');
+        if (mimeType === 'image/jpeg' || state.sigEnhance) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate((state.rotation * Math.PI) / 180);
+        const swapped = state.rotation === 90 || state.rotation === 270;
+        const drawW = swapped ? canvas.height : canvas.width;
+        const drawH = swapped ? canvas.width : canvas.height;
+        ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.restore();
+
+        if (state.sigEnhance) {
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            const boosted = lum > 175 ? 255 : Math.max(0, Math.round((lum - 40) * 1.45));
+            d[i] = boosted;
+            d[i + 1] = boosted;
+            d[i + 2] = boosted;
+          }
+          ctx.putImageData(imgData, 0, 0);
+        }
+        return canvas;
+      }
+
+      function getTargetDimensions(origW, origH) {
+        const maxW = parseInt(els.maxWidthInput.value, 10);
+        const maxH = parseInt(els.maxHeightInput.value, 10);
+        const lock = els.lockAspect.checked;
+
+        let w = origW;
+        let h = origH;
+
+        if (!isNaN(maxW) && maxW > 0 && !isNaN(maxH) && maxH > 0) {
+          if (lock) {
+            const ratio = Math.min(maxW / origW, maxH / origH, 1);
+            w = Math.max(1, Math.round(origW * ratio));
+            h = Math.max(1, Math.round(origH * ratio));
+          } else {
+            w = maxW;
+            h = maxH;
+          }
+        } else if (!isNaN(maxW) && maxW > 0) {
+          if (origW > maxW || !lock) {
+            const ratio = maxW / origW;
+            w = maxW;
+            h = lock ? Math.max(1, Math.round(origH * ratio)) : origH;
+          }
+        } else if (!isNaN(maxH) && maxH > 0) {
+          if (origH > maxH || !lock) {
+            const ratio = maxH / origH;
+            h = maxH;
+            w = lock ? Math.max(1, Math.round(origW * ratio)) : origW;
+          }
+        }
+        return { w, h };
+      }
+
+      function createSampleImage() {
+        const c = document.createElement('canvas');
+        c.width = 1200;
+        c.height = 1500;
+        const ctx = c.getContext('2d');
+
+        const bg = ctx.createLinearGradient(0, 0, 0, 1500);
+        bg.addColorStop(0, '#dbeafe');
+        bg.addColorStop(1, '#bfdbfe');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 1200, 1500);
+
+        const rad = ctx.createRadialGradient(600, 520, 80, 600, 520, 700);
+        rad.addColorStop(0, 'rgba(255,255,255,0.65)');
+        rad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, 1200, 1500);
+
+        for (let i = 0; i < 6000; i++) {
+          ctx.fillStyle = `rgba(30, 58, 138, ${Math.random() * 0.04})`;
+          ctx.fillRect(Math.random() * 1200, Math.random() * 1500, 3, 3);
+        }
+
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.ellipse(600, 1460, 460, 380, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(490, 1080);
+        ctx.lineTo(600, 1290);
+        ctx.lineTo(710, 1080);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#4f46e5';
+        ctx.beginPath();
+        ctx.moveTo(575, 1140);
+        ctx.lineTo(625, 1140);
+        ctx.lineTo(640, 1480);
+        ctx.lineTo(560, 1480);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#e2a782';
+        ctx.fillRect(525, 920, 150, 200);
+
+        ctx.fillStyle = '#f1b894';
+        ctx.beginPath();
+        ctx.ellipse(600, 660, 210, 275, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#1e1b18';
+        ctx.beginPath();
+        ctx.ellipse(600, 510, 225, 180, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(415, 580, 42, 110, -0.15, 0, Math.PI * 2);
+        ctx.ellipse(785, 580, 42, 110, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(520, 650, 16, 0, Math.PI * 2);
+        ctx.arc(680, 650, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#1e1b18';
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(475, 605);
+        ctx.quadraticCurveTo(520, 588, 560, 605);
+        ctx.moveTo(640, 605);
+        ctx.quadraticCurveTo(680, 588, 725, 605);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#9a5a42';
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.arc(600, 745, 75, 0.18 * Math.PI, 0.82 * Math.PI);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.fillRect(40, 40, 320, 62);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '600 28px Inter, sans-serif';
+        ctx.fillText('SAMPLE ID PHOTO', 68, 80);
+
+        c.toBlob((blob) => {
+          if (!blob) return;
+          const file = new File([blob], 'sample-passport-photo.jpg', { type: 'image/jpeg' });
+          loadImageFile(file);
+        }, 'image/jpeg', 0.96);
+      }
+
+      function loadImageFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Please select a valid JPG, PNG, or WebP image.', 'error');
+          return;
+        }
+        if (state.originalUrl) URL.revokeObjectURL(state.originalUrl);
+
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          state.originalFile = file;
+          state.originalName = file.name || 'image.jpg';
+          state.originalSize = file.size;
+          state.originalImg = img;
+          state.originalUrl = url;
+          state.rotation = 0;
+          state.sigEnhance = false;
+          updateAdjustButtons();
+
+          els.fileNameDisplay.textContent = state.originalName;
+          els.origMetaDisplay.textContent = `${formatBytes(file.size)} • ${img.naturalWidth} × ${img.naturalHeight} px`;
+          els.statOrigSize.textContent = formatBytes(file.size);
+          els.statOrigDims.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
+          els.badgeOrig.textContent = formatBytes(file.size);
+          els.origImg.src = url;
+
+          els.uploadCard.classList.add('hidden');
+          els.editorWorkspace.classList.remove('hidden');
+          runCompression();
+        };
+        img.onerror = () => showToast('Could not read that image file.', 'error');
+        img.src = url;
+      }
+
+      function updateAdjustButtons() {
+        els.sigEnhanceBtn.className = state.sigEnhance
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-600 bg-indigo-600 text-xs font-semibold text-white transition-colors'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:border-indigo-400 text-xs font-semibold text-slate-700 transition-colors';
+      }
+
+      async function runCompression() {
+        if (!state.originalImg) return;
+        els.processingOverlay.classList.remove('hidden');
+        els.compressBtn.disabled = true;
+
+        try {
+          const mimeType = els.formatSelect.value;
+          const { origW, origH } = getOrientedDims(state.originalImg);
+          let { w, h } = getTargetDimensions(origW, origH);
+
+          let finalBlob = null;
+          let finalQuality = 1;
+          let finalW = w;
+          let finalH = h;
+
+          if (state.mode === 'manual') {
+            const q = Math.max(0.1, Math.min(1, parseInt(els.qualitySlider.value, 10) / 100));
+            const canvas = drawToCanvas(state.originalImg, w, h, mimeType);
+            finalBlob = await canvasToBlob(canvas, mimeType, q);
+            finalQuality = q;
+          } else {
+            let targetKB = parseFloat(els.targetKbInput.value);
+            if (isNaN(targetKB) || targetKB < 2) {
+              targetKB = 20;
+              els.targetKbInput.value = '20';
+            }
+            const targetBytes = Math.floor(targetKB * 1024);
+
+            let scale = 1.0;
+            let bestUnder = null;
+            let smallestOverall = null;
+
+            for (let round = 0; round < 9; round++) {
+              const curW = Math.max(16, Math.round(w * scale));
+              const curH = Math.max(16, Math.round(h * scale));
+              const canvas = drawToCanvas(state.originalImg, curW, curH, mimeType);
+
+              if (mimeType === 'image/png') {
+                const blob = await canvasToBlob(canvas, mimeType);
+                if (!blob) break;
+                if (!smallestOverall || blob.size < smallestOverall.blob.size) {
+                  smallestOverall = { blob, q: 1, w: curW, h: curH };
+                }
+                if (blob.size <= targetBytes) {
+                  bestUnder = { blob, q: 1, w: curW, h: curH };
+                  break;
+                }
+                const ratio = Math.sqrt(targetBytes / blob.size) * 0.92;
+                scale *= Math.max(0.45, Math.min(0.85, ratio));
+              } else {
+                const highBlob = await canvasToBlob(canvas, mimeType, 0.95);
+                if (highBlob && highBlob.size <= targetBytes) {
+                  bestUnder = { blob: highBlob, q: 0.95, w: curW, h: curH };
+                  break;
+                }
+
+                const minQ = 0.08;
+                const lowBlob = await canvasToBlob(canvas, mimeType, minQ);
+                if (!lowBlob) break;
+                if (!smallestOverall || lowBlob.size < smallestOverall.blob.size) {
+                  smallestOverall = { blob: lowBlob, q: minQ, w: curW, h: curH };
+                }
+
+                if (lowBlob.size <= targetBytes) {
+                  let lo = minQ;
+                  let hi = 0.95;
+                  let best = { blob: lowBlob, q: minQ, w: curW, h: curH };
+                  for (let iter = 0; iter < 8; iter++) {
+                    const mid = (lo + hi) / 2;
+                    const midBlob = await canvasToBlob(canvas, mimeType, mid);
+                    if (!midBlob) break;
+                    if (midBlob.size <= targetBytes) {
+                      best = { blob: midBlob, q: mid, w: curW, h: curH };
+                      lo = mid;
+                    } else {
+                      hi = mid;
+                    }
+                  }
+                  bestUnder = best;
+                  break;
+                } else {
+                  const ratio = Math.sqrt(targetBytes / lowBlob.size) * 0.9;
+                  scale *= Math.max(0.45, Math.min(0.82, ratio));
+                }
+              }
+            }
+
+            const chosen = bestUnder || smallestOverall;
+            if (chosen) {
+              finalBlob = chosen.blob;
+              finalQuality = chosen.q;
+              finalW = chosen.w;
+              finalH = chosen.h;
+            }
+          }
+
+          if (!finalBlob) {
+            showToast('Compression failed. Try a different format or target.', 'error');
+            return;
+          }
+
+          if (state.compressedUrl) URL.revokeObjectURL(state.compressedUrl);
+          state.compressedBlob = finalBlob;
+          state.compressedUrl = URL.createObjectURL(finalBlob);
+          state.compressedWidth = finalW;
+          state.compressedHeight = finalH;
+          state.compressedQuality = finalQuality;
+
+          els.compImg.src = state.compressedUrl;
+          els.statNewSize.textContent = formatBytes(finalBlob.size);
+          els.statNewDims.textContent = `${finalW} × ${finalH} px`;
+          els.badgeComp.textContent = formatBytes(finalBlob.size);
+
+          const savedPct = state.originalSize > 0
+            ? Math.round(((state.originalSize - finalBlob.size) / state.originalSize) * 100)
+            : 0;
+          els.statSaved.textContent = savedPct >= 0 ? `${savedPct}% smaller` : `${Math.abs(savedPct)}% larger`;
+          els.statSaved.className = `mt-1 text-base sm:text-lg font-bold ${savedPct >= 0 ? 'text-emerald-600' : 'text-amber-600'}`;
+          els.statQuality.textContent = mimeType === 'image/png'
+            ? 'PNG lossless'
+            : `Quality ${Math.round(finalQuality * 100)}%`;
+
+          els.statusBanner.classList.remove('hidden');
+          if (state.mode === 'exact') {
+            const targetKB = parseFloat(els.targetKbInput.value) || 50;
+            const underTarget = finalBlob.size <= targetKB * 1024;
+            if (underTarget) {
+              els.statusBanner.className = 'rounded-xl px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200';
+              els.statusBanner.innerHTML = `<span>Target met: <strong>${formatBytes(finalBlob.size)}</strong> is safely under your ${targetKB} KB limit.</span><span class="shrink-0 font-bold">Ready</span>`;
+            } else {
+              els.statusBanner.className = 'rounded-xl px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-2 bg-amber-50 text-amber-800 border border-amber-200';
+              els.statusBanner.innerHTML = `<span>Closest possible size is <strong>${formatBytes(finalBlob.size)}</strong>. Switch to JPEG or WebP for smaller files.</span>`;
+            }
+          } else {
+            els.statusBanner.className = 'rounded-xl px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-2 bg-indigo-50 text-indigo-800 border border-indigo-200';
+            els.statusBanner.innerHTML = `<span>Manual compression complete at ${Math.round(finalQuality * 100)}% quality (${formatBytes(finalBlob.size)}).</span>`;
+          }
+
+          els.downloadBtn.disabled = false;
+          addToHistory(finalBlob, finalW, finalH, mimeType);
+        } finally {
+          els.processingOverlay.classList.add('hidden');
+          els.compressBtn.disabled = false;
+        }
+      }
+
+      function getOutputFilename(blobSize, mimeType) {
+        const base = (state.originalName || 'image').replace(/\.[^.]+$/, '');
+        const ext = mimeType === 'image/webp' ? 'webp' : mimeType === 'image/png' ? 'png' : 'jpg';
+        const kbTag = Math.max(1, Math.round(blobSize / 1024)) + 'kb';
+        return `${base}-${kbTag}.${ext}`;
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Downloaded ${filename}`, 'success');
+      }
+
+      function addToHistory(blob, w, h, mimeType) {
+        const filename = getOutputFilename(blob.size, mimeType);
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        state.history.unshift({ id, filename, size: blob.size, dims: `${w} × ${h} px`, blob });
+        if (state.history.length > 5) state.history.pop();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        if (state.history.length === 0) {
+          els.historyPanel.classList.add('hidden');
+          return;
+        }
+        els.historyPanel.classList.remove('hidden');
+        els.historyList.innerHTML = '';
+        state.history.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-800 truncate">${item.filename}</div>
+              <div class="text-[11px] text-slate-500">${formatBytes(item.size)} • ${item.dims}</div>
+            </div>
+            <button type="button" data-id="${item.id}" class="hist-dl-btn shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 hover:text-indigo-600 text-xs font-semibold text-slate-700 transition-colors">
+              Download
+            </button>
+          `;
+          els.historyList.appendChild(row);
+        });
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        if (mode === 'exact') {
+          els.modeExactBtn.className = 'py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition-all';
+          els.modeManualBtn.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+          els.exactControls.classList.remove('hidden');
+          els.manualControls.classList.add('hidden');
+        } else {
+          els.modeManualBtn.className = 'py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition-all';
+          els.modeExactBtn.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+          els.manualControls.classList.remove('hidden');
+          els.exactControls.classList.add('hidden');
+        }
+        if (state.originalImg) runCompression();
+      }
+
+      function setViewMode(view) {
+        state.viewMode = view;
+        if (view === 'split') {
+          els.viewSplitBtn.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm';
+          els.viewSingleBtn.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900';
+          els.origPreviewBox.classList.remove('hidden');
+          els.previewContainer.className = 'p-4 grid grid-cols-1 sm:grid-cols-2 gap-4';
+        } else {
+          els.viewSingleBtn.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm';
+          els.viewSplitBtn.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900';
+          els.origPreviewBox.classList.add('hidden');
+          els.previewContainer.className = 'p-4 grid grid-cols-1 gap-4';
+        }
+      }
+
+      function highlightPreset(activeBtn) {
+        els.presetBtns.forEach((btn) => {
+          btn.className = 'preset-btn px-2.5 py-2 rounded-xl border border-slate-200 text-left hover:border-indigo-400 transition-all';
+          const title = btn.querySelector('div:first-child');
+          const sub = btn.querySelector('div:last-child');
+          if (title) title.className = 'text-xs font-bold text-slate-900';
+          if (sub) sub.className = 'text-[11px] text-slate-500';
+        });
+        if (activeBtn) {
+          activeBtn.className = 'preset-btn px-2.5 py-2 rounded-xl border border-indigo-600 bg-indigo-50/70 text-left transition-all';
+          const title = activeBtn.querySelector('div:first-child');
+          const sub = activeBtn.querySelector('div:last-child');
+          if (title) title.className = 'text-xs font-bold text-indigo-700';
+          if (sub) sub.className = 'text-[11px] text-indigo-600';
+        }
+      }
+
+      // Event Listeners
+      els.browseBtn.addEventListener('click', (e) => { e.stopPropagation(); els.fileInput.click(); });
+      els.dropZone.addEventListener('click', () => els.fileInput.click());
+      els.sampleBtn.addEventListener('click', (e) => { e.stopPropagation(); createSampleImage(); });
+      els.changeImageBtn.addEventListener('click', () => els.fileInput.click());
+
+      els.fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          loadImageFile(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      // Clipboard Paste Support
+      window.addEventListener('paste', (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type && items[i].type.startsWith('image/')) {
+            const file = items[i].getAsFile();
+            if (file) {
+              loadImageFile(file);
+              showToast('Pasted image from clipboard!');
+              break;
+            }
+          }
+        }
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        els.dropZone.addEventListener(evt, (e) => { e.preventDefault(); els.dropZone.classList.add('drop-zone-active'); });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        els.dropZone.addEventListener(evt, (e) => { e.preventDefault(); els.dropZone.classList.remove('drop-zone-active'); });
+      });
+      els.dropZone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files[0]) loadImageFile(files[0]);
+      });
+
+      els.rotateBtn.addEventListener('click', () => {
+        state.rotation = (state.rotation + 90) % 360;
+        if (state.originalImg) runCompression();
+      });
+
+      els.sigEnhanceBtn.addEventListener('click', () => {
+        state.sigEnhance = !state.sigEnhance;
+        updateAdjustButtons();
+        if (state.originalImg) runCompression();
+      });
+
+      els.clearDimsBtn.addEventListener('click', () => {
+        els.maxWidthInput.value = '';
+        els.maxHeightInput.value = '';
+        if (state.originalImg) runCompression();
+      });
+
+      els.modeExactBtn.addEventListener('click', () => setMode('exact'));
+      els.modeManualBtn.addEventListener('click', () => setMode('manual'));
+      els.viewSplitBtn.addEventListener('click', () => setViewMode('split'));
+      els.viewSingleBtn.addEventListener('click', () => setViewMode('single'));
+
+      els.presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          highlightPreset(btn);
+          els.targetKbInput.value = btn.dataset.kb;
+          els.maxWidthInput.value = btn.dataset.maxw || '';
+          els.maxHeightInput.value = btn.dataset.maxh || '';
+          if (state.originalImg) runCompression();
+        });
+      });
+
+      // Fix: Clear old preset dimension caps when user types a custom KB target
+      els.targetKbInput.addEventListener('input', () => {
+        highlightPreset(null);
+        els.maxWidthInput.value = '';
+        els.maxHeightInput.value = '';
+      });
+
+      els.qualitySlider.addEventListener('input', () => {
+        els.qualityValueLabel.textContent = els.qualitySlider.value + '%';
+      });
+      els.qualitySlider.addEventListener('change', () => {
+        if (state.originalImg && state.mode === 'manual') runCompression();
+      });
+      els.formatSelect.addEventListener('change', () => {
+        if (state.originalImg) runCompression();
+      });
+      els.compressBtn.addEventListener('click', () => runCompression());
+
+      els.downloadBtn.addEventListener('click', () => {
+        if (!state.compressedBlob) return;
+        const filename = getOutputFilename(state.compressedBlob.size, els.formatSelect.value);
+        triggerDownload(state.compressedBlob, filename);
+      });
+
+      els.historyList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.hist-dl-btn');
+        if (!btn) return;
+        const item = state.history.find((h) => h.id === btn.dataset.id);
+        if (item) triggerDownload(item.blob, item.filename);
+      });
+
+      els.clearHistoryBtn.addEventListener('click', () => {
+        state.history = [];
+        renderHistory();
+      });
+
+      document.querySelectorAll('.faq-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          if (item) item.classList.toggle('open');
+        });
+      });
+
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+
+  <!-- ADSENSE_SLOT_TOOL: After AdSense approval, uncomment and paste your responsive <ins class="adsbygoogle"> unit below
+  <div class="max-w-5xl mx-auto px-4 py-4 text-center no-print">
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+  -->
+  <div class="no-print print:hidden border-t border-slate-200 bg-white/80 py-4 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+      <a href="index.html" class="font-semibold text-slate-700 hover:text-indigo-600">All Tools</a>
+      <a href="about.html" class="hover:text-indigo-600">About</a>
+      <a href="privacy-policy.html" class="hover:text-indigo-600">Privacy Policy</a>
+      <a href="terms.html" class="hover:text-indigo-600">Terms of Use</a>
+      <a href="contact.html" class="hover:text-indigo-600">Contact</a>
+    </div>
+  </div>
+</body>
+</html>

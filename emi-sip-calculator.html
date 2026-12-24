@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinCalc — Free EMI, Loan Comparison &amp; SIP Wealth Calculator</title>
+  <meta name="description" content="Calculate monthly loan EMI, prepayment savings, EMI affordability, SIP + Lumpsum mutual fund returns with step-up, and compare two loan offers side by side." />
+  <meta property="og:title" content="FinCalc — Smart EMI, Loan & SIP Calculator" />
+  <meta property="og:description" content="Plan monthly loan repayments, check affordability, project SIP wealth with step-up, and compare bank offers." />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="range"] {
+      accent-color: #059669;
+    }
+    .faq-content { display: none; }
+    .faq-item.open .faq-content { display: block; }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); }
+  </style>
+  <!-- ADSENSE_HEAD_SCRIPT: Paste your Google AdSense Auto Ads script here after approval -->
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a href="index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors mr-1">← All Tools</a>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="calculator" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-slate-900">FinCalc</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">EMI • SIP • Compare</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <nav class="hidden md:flex items-center gap-4 text-sm font-medium text-slate-600 mr-2">
+          <a href="#calculator-app" class="hover:text-emerald-600 transition-colors">Calculators</a>
+          <a href="#faq-section" class="hover:text-emerald-600 transition-colors">Formulas &amp; FAQ</a>
+        </nav>
+        <select id="currency-select" aria-label="Select currency" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="INR">₹ INR</option>
+          <option value="USD">$ USD</option>
+          <option value="EUR">€ EUR</option>
+          <option value="GBP">£ GBP</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <main class="flex-1">
+    <!-- Hero -->
+    <section class="pt-8 pb-5 px-4 sm:px-6">
+      <div class="max-w-4xl mx-auto text-center">
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+          Smart <span class="text-emerald-600">EMI, Loan &amp; SIP</span> Calculator
+        </h1>
+        <p class="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
+          Calculate monthly EMIs, test prepayment savings and income affordability, project SIP + Lumpsum wealth growth, or compare two bank offers side by side.
+        </p>
+      </div>
+    </section>
+
+    <!-- Main Calculator Section -->
+    <section id="calculator-app" class="px-4 sm:px-6 pb-12">
+      <div class="max-w-6xl mx-auto space-y-6">
+        <!-- Mode Switcher Tabs -->
+        <div class="flex justify-center">
+          <div class="inline-grid grid-cols-3 p-1.5 rounded-2xl bg-slate-200/80 gap-1 w-full max-w-lg text-xs sm:text-sm font-semibold">
+            <button id="tab-emi" type="button" class="py-2.5 px-3 rounded-xl bg-white text-emerald-700 shadow-sm transition-all flex items-center justify-center gap-1.5">
+              <i data-lucide="landmark" class="w-4 h-4 hidden sm:inline"></i>
+              EMI &amp; Loan
+            </button>
+            <button id="tab-sip" type="button" class="py-2.5 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5">
+              <i data-lucide="trending-up" class="w-4 h-4 hidden sm:inline"></i>
+              SIP Wealth
+            </button>
+            <button id="tab-compare" type="button" class="py-2.5 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5">
+              <i data-lucide="scale" class="w-4 h-4 hidden sm:inline"></i>
+              Compare Loans
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 1: EMI CALCULATOR ==================== -->
+        <div id="panel-emi" class="space-y-6">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" data-loan="home" class="loan-preset-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white shadow-sm transition-colors">Home Loan</button>
+            <button type="button" data-loan="car" class="loan-preset-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-emerald-400 transition-colors">Car Loan</button>
+            <button type="button" data-loan="personal" class="loan-preset-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-emerald-400 transition-colors">Personal Loan</button>
+            <button type="button" data-loan="education" class="loan-preset-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-emerald-400 transition-colors">Education Loan</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- EMI Inputs -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="emi-principal" class="text-xs sm:text-sm font-semibold text-slate-700">Loan Amount</label>
+                  <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
+                    <span class="currency-symbol px-2.5 text-xs font-bold text-slate-500">₹</span>
+                    <input id="emi-principal" type="number" min="1000" max="500000000" step="10000" value="2500000" class="w-28 sm:w-32 py-1.5 pr-2.5 bg-white text-right text-sm font-bold text-slate-900 focus:outline-none" />
+                  </div>
+                </div>
+                <input id="emi-principal-range" type="range" min="50000" max="20000000" step="50000" value="2500000" class="w-full cursor-pointer" />
+                <div class="flex justify-between text-[11px] text-slate-400 mt-0.5">
+                  <span id="emi-p-min">₹50K</span>
+                  <span id="emi-p-max">₹2Cr</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="emi-rate" class="text-xs sm:text-sm font-semibold text-slate-700">Interest Rate (% p.a.)</label>
+                  <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
+                    <input id="emi-rate" type="number" min="0" max="40" step="0.1" value="8.5" class="w-20 py-1.5 pl-2.5 pr-1 bg-white text-right text-sm font-bold text-slate-900 focus:outline-none" />
+                    <span class="px-2 text-xs font-bold text-slate-500">%</span>
+                  </div>
+                </div>
+                <input id="emi-rate-range" type="range" min="1" max="24" step="0.1" value="8.5" class="w-full cursor-pointer" />
+                <div class="flex justify-between text-[11px] text-slate-400 mt-0.5">
+                  <span>1%</span>
+                  <span>24%</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <div class="flex items-center gap-2">
+                    <label for="emi-tenure" class="text-xs sm:text-sm font-semibold text-slate-700">Loan Tenure</label>
+                    <div class="inline-flex rounded-md bg-slate-100 p-0.5 text-[11px] font-semibold">
+                      <button id="tenure-yr-btn" type="button" class="px-2 py-0.5 rounded bg-white text-emerald-700 shadow-sm">Yr</button>
+                      <button id="tenure-mo-btn" type="button" class="px-2 py-0.5 rounded text-slate-600">Mo</button>
+                    </div>
+                  </div>
+                  <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
+                    <input id="emi-tenure" type="number" min="1" max="360" step="1" value="15" class="w-20 py-1.5 pl-2.5 pr-1 bg-white text-right text-sm font-bold text-slate-900 focus:outline-none" />
+                    <span id="emi-tenure-unit" class="px-2 text-xs font-bold text-slate-500">Yr</span>
+                  </div>
+                </div>
+                <input id="emi-tenure-range" type="range" min="1" max="30" step="1" value="15" class="w-full cursor-pointer" />
+                <div class="flex justify-between text-[11px] text-slate-400 mt-0.5">
+                  <span id="emi-t-min">1 Yr</span>
+                  <span id="emi-t-max">30 Yr</span>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-slate-100 space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <label for="emi-prepay" class="text-xs sm:text-sm font-semibold text-slate-700">Extra Monthly Prepayment</label>
+                    <p class="text-[11px] text-slate-500">Optional — see how much interest you save</p>
+                  </div>
+                  <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
+                    <span class="currency-symbol px-2.5 text-xs font-bold text-slate-500">₹</span>
+                    <input id="emi-prepay" type="number" min="0" max="10000000" step="500" value="0" class="w-24 sm:w-28 py-1.5 pr-2.5 bg-white text-right text-sm font-bold text-slate-900 focus:outline-none" />
+                  </div>
+                </div>
+
+                <!-- EMI Affordability Income Check -->
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <label for="emi-income" class="text-xs sm:text-sm font-semibold text-slate-700">Monthly Take-Home Income</label>
+                    <p class="text-[11px] text-slate-500">Optional — checks if EMI is in the safe zone</p>
+                  </div>
+                  <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
+                    <span class="currency-symbol px-2.5 text-xs font-bold text-slate-500">₹</span>
+                    <input id="emi-income" type="number" min="0" max="100000000" step="5000" placeholder="Optional" class="w-24 sm:w-28 py-1.5 pr-2.5 bg-white text-right text-sm font-bold text-slate-900 focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- EMI Output & Chart -->
+            <div class="lg:col-span-6 space-y-4">
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                  <div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Monthly EMI</div>
+                    <div id="emi-monthly-out" class="mt-1 text-3xl sm:text-4xl font-extrabold text-emerald-600">—</div>
+                  </div>
+                  <button id="copy-emi-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    Copy Summary
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 py-4">
+                  <div>
+                    <div class="text-[11px] font-medium text-slate-500">Principal</div>
+                    <div id="emi-principal-out" class="mt-0.5 text-sm sm:text-base font-bold text-slate-900">—</div>
+                  </div>
+                  <div>
+                    <div class="text-[11px] font-medium text-slate-500">Total Interest</div>
+                    <div id="emi-interest-out" class="mt-0.5 text-sm sm:text-base font-bold text-amber-600">—</div>
+                  </div>
+                  <div>
+                    <div class="text-[11px] font-medium text-slate-500">Total Payment</div>
+                    <div id="emi-total-out" class="mt-0.5 text-sm sm:text-base font-bold text-slate-900">—</div>
+                  </div>
+                </div>
+
+                <!-- Affordability Badge -->
+                <div id="afford-callout" class="hidden mb-3 p-3 rounded-xl text-xs font-medium"></div>
+
+                <!-- Prepayment Savings Callout -->
+                <div id="prepay-callout" class="hidden mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                  <span class="font-bold">Prepayment Savings:</span> You save <strong id="prepay-saved-amt">—</strong> in interest and finish <strong id="prepay-saved-time">—</strong> earlier!
+                </div>
+
+                <div class="relative h-56">
+                  <canvas id="emi-chart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Amortization Schedule -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Year-by-Year Repayment Schedule</h2>
+                <p class="text-xs text-slate-500">Annual principal, interest, and closing loan balance</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="export-csv-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  Export CSV
+                </button>
+                <button id="toggle-schedule-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-700 transition-colors">
+                  Show Table
+                </button>
+              </div>
+            </div>
+            <div id="schedule-wrapper" class="hidden overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-3">Year</th>
+                    <th class="px-4 py-3 text-right">Principal Paid</th>
+                    <th class="px-4 py-3 text-right">Interest Paid</th>
+                    <th class="px-4 py-3 text-right">Total Paid</th>
+                    <th class="px-4 py-3 text-right">Closing Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="schedule-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 2: SIP + LUMPSUM CALCULATOR ==================== -->
+        <div id="panel-sip" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="sip-monthly" class="text-xs sm:text-sm font-semibold text-slate-700">Monthly SIP Investment</label>
+                <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
+                  <span class="currency-symbol px-2.5 text-xs font-bold text-slate-500">₹</span>
+                  <input id="sip-monthly" type="number" min="0" max="10000000" step="500" value="5000" class="w-28 py-1.5 pr-2.5 bg-white text-right text-sm font-bold text-slate-900 focus:outline-none" />
+                </div>
+              </div>
+              <input id="sip-monthly-range" type="range" min="0" max="200000" step="500" value="5000" class="w-full cursor-pointer" />
+            </div>
+
+            <!-- Optional Initial Lumpsum -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <div>
+                  <label for="sip-lumpsum" class="text-xs sm:text-sm font-semibold text-slate-700">Initial Lumpsum (Optional)</label>
+                  <p class="text-[11px] text-slate-500">One-time deposit on Day 1</p>
+                </div>
+                <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
+                  <span class="currency-symbol px-2.5 text-xs font-bold text-slate-500">₹</span>
+                  <input id="sip-lumpsum" type="number" min="0" max="500000000" step="5000" value="0" class="w-28 py-1.5 pr-2.5 bg-white text-right text-sm font-bold text-slate-900 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="sip-rate" class="text-xs sm:text-sm font-semibold text-slate-700">Expected Return (% p.a.)</label>
+                <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
+                  <input id="sip-rate" type="number" min="0" max="40" step="0.5" value="12" class="w-20 py-1.5 pl-2.5 pr-1 bg-white text-right text-sm font-bold text-slate-900 focus:outline-none" />
+                  <span class="px-2 text-xs font-bold text-slate-500">%</span>
+                </div>
+              </div>
+              <input id="sip-rate-range" type="range" min="1" max="30" step="0.5" value="12" class="w-full cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="sip-years" class="text-xs sm:text-sm font-semibold text-slate-700">Time Period (Years)</label>
+                <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
+                  <input id="sip-years" type="number" min="1" max="45" step="1" value="10" class="w-20 py-1.5 pl-2.5 pr-1 bg-white text-right text-sm font-bold text-slate-900 focus:outline-none" />
+                  <span class="px-2 text-xs font-bold text-slate-500">Yr</span>
+                </div>
+              </div>
+              <input id="sip-years-range" type="range" min="1" max="40" step="1" value="10" class="w-full cursor-pointer" />
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-1.5">
+                <div>
+                  <label for="sip-stepup" class="text-xs sm:text-sm font-semibold text-slate-700">Annual Step-Up (%)</label>
+                  <p class="text-[11px] text-slate-500">Increase your SIP each year as income grows</p>
+                </div>
+                <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
+                  <input id="sip-stepup" type="number" min="0" max="50" step="1" value="10" class="w-16 py-1.5 pl-2 pr-1 bg-white text-right text-sm font-bold text-slate-900 focus:outline-none" />
+                  <span class="px-2 text-xs font-bold text-slate-500">%</span>
+                </div>
+              </div>
+              <input id="sip-stepup-range" type="range" min="0" max="25" step="1" value="10" class="w-full cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Projected Maturity Value</div>
+                <div id="sip-total-out" class="mt-1 text-3xl sm:text-4xl font-extrabold text-emerald-600">—</div>
+              </div>
+              <button id="copy-sip-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                Copy Summary
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                <div class="text-[11px] font-medium text-slate-500">Total Invested</div>
+                <div id="sip-invested-out" class="mt-1 text-sm sm:text-base font-bold text-slate-900">—</div>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+                <div class="text-[11px] font-medium text-emerald-700">Wealth Gained</div>
+                <div id="sip-gain-out" class="mt-1 text-sm sm:text-base font-bold text-emerald-700">—</div>
+              </div>
+              <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/70">
+                <div class="text-[11px] font-medium text-indigo-700">Growth Multiple</div>
+                <div id="sip-mult-out" class="mt-1 text-sm sm:text-base font-bold text-indigo-700">—</div>
+              </div>
+            </div>
+
+            <div class="relative h-64">
+              <canvas id="sip-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 3: LOAN COMPARISON ==================== -->
+        <div id="panel-compare" class="hidden space-y-5">
+          <div id="compare-winner-banner" class="rounded-2xl bg-emerald-600 text-white p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <i data-lucide="award" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div id="compare-winner-title" class="text-sm sm:text-base font-bold">Comparing Loan A vs Loan B</div>
+                <div id="compare-winner-sub" class="text-xs sm:text-sm text-emerald-50">Adjust rates, tenures, or fees below to find the cheaper loan.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h2 class="font-bold text-slate-900">Loan Offer A</h2>
+                <span id="badge-loan-a" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">Best Deal</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="cmp-a-amt" class="block text-xs font-semibold text-slate-600 mb-1">Loan Amount</label>
+                  <input id="cmp-a-amt" type="number" value="1000000" min="1000" step="10000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label for="cmp-a-rate" class="block text-xs font-semibold text-slate-600 mb-1">Interest Rate (%)</label>
+                  <input id="cmp-a-rate" type="number" value="8.5" min="0" max="40" step="0.1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label for="cmp-a-yr" class="block text-xs font-semibold text-slate-600 mb-1">Tenure (Years)</label>
+                  <input id="cmp-a-yr" type="number" value="10" min="1" max="35" step="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label for="cmp-a-fee" class="block text-xs font-semibold text-slate-600 mb-1">Processing Fee</label>
+                  <input id="cmp-a-fee" type="number" value="5000" min="0" step="500" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+              </div>
+              <div class="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+                <div class="p-2.5 rounded-xl bg-slate-50">
+                  <div class="text-[11px] text-slate-500">Monthly EMI</div>
+                  <div id="cmp-a-emi" class="mt-0.5 text-sm font-bold text-slate-900">—</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50">
+                  <div class="text-[11px] text-slate-500">Total Interest</div>
+                  <div id="cmp-a-int" class="mt-0.5 text-sm font-bold text-amber-600">—</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50">
+                  <div class="text-[11px] text-slate-500">Total Cost</div>
+                  <div id="cmp-a-tot" class="mt-0.5 text-sm font-bold text-slate-900">—</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h2 class="font-bold text-slate-900">Loan Offer B</h2>
+                <span id="badge-loan-b" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">Best Deal</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="cmp-b-amt" class="block text-xs font-semibold text-slate-600 mb-1">Loan Amount</label>
+                  <input id="cmp-b-amt" type="number" value="1000000" min="1000" step="10000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label for="cmp-b-rate" class="block text-xs font-semibold text-slate-600 mb-1">Interest Rate (%)</label>
+                  <input id="cmp-b-rate" type="number" value="9.1" min="0" max="40" step="0.1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label for="cmp-b-yr" class="block text-xs font-semibold text-slate-600 mb-1">Tenure (Years)</label>
+                  <input id="cmp-b-yr" type="number" value="10" min="1" max="35" step="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label for="cmp-b-fee" class="block text-xs font-semibold text-slate-600 mb-1">Processing Fee</label>
+                  <input id="cmp-b-fee" type="number" value="0" min="0" step="500" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+              </div>
+              <div class="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+                <div class="p-2.5 rounded-xl bg-slate-50">
+                  <div class="text-[11px] text-slate-500">Monthly EMI</div>
+                  <div id="cmp-b-emi" class="mt-0.5 text-sm font-bold text-slate-900">—</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50">
+                  <div class="text-[11px] text-slate-500">Total Interest</div>
+                  <div id="cmp-b-int" class="mt-0.5 text-sm font-bold text-amber-600">—</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50">
+                  <div class="text-[11px] text-slate-500">Total Cost</div>
+                  <div id="cmp-b-tot" class="mt-0.5 text-sm font-bold text-slate-900">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq-section" class="py-12 px-4 sm:px-6 bg-white border-t border-slate-200">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 text-center mb-6">Formulas &amp; Frequently Asked Questions</h2>
+        <div class="space-y-3">
+          <div class="faq-item bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-semibold text-sm text-slate-900 hover:bg-slate-100/70">
+              <span>How is monthly EMI calculated?</span>
+              <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-slate-500 transition-transform"></i>
+            </button>
+            <div class="faq-content px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              EMI uses the standard reducing-balance formula: <strong>EMI = [P × r × (1 + r)^n] / [(1 + r)^n − 1]</strong>, where <strong>P</strong> is the loan amount, <strong>r</strong> is the monthly interest rate (annual rate ÷ 12 ÷ 100), and <strong>n</strong> is the total number of monthly installments.
+            </div>
+          </div>
+          <div class="faq-item bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-semibold text-sm text-slate-900 hover:bg-slate-100/70">
+              <span>How much difference does a small monthly prepayment make?</span>
+              <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-slate-500 transition-transform"></i>
+            </button>
+            <div class="faq-content px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Every extra amount paid above your EMI reduces your principal directly, which cuts all future interest charged on that balance. Even a 10% extra monthly payment on a 15-year home loan can shave years off your tenure.
+            </div>
+          </div>
+          <div class="faq-item bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-semibold text-sm text-slate-900 hover:bg-slate-100/70">
+              <span>What is an Annual Step-Up in a SIP?</span>
+              <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-slate-500 transition-transform"></i>
+            </button>
+            <div class="faq-content px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              A step-up SIP increases your monthly investment by a fixed percentage (for example, 10%) every year. Matching your SIP to annual salary increments dramatically accelerates long-term compounding.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-slate-50 border-t border-slate-200 py-6 px-4 sm:px-6 text-center text-xs text-slate-500">
+    FinCalc • Free EMI, Loan Comparison &amp; SIP Calculator • Figures are for educational planning and estimation
+  </footer>
+
+  <script>
+    (function () {
+      const CURRENCIES = {
+        INR: { symbol: '₹', locale: 'en-IN', minLbl: '₹50K', maxLbl: '₹2Cr' },
+        USD: { symbol: '$', locale: 'en-US', minLbl: '$50K', maxLbl: '$20M' },
+        EUR: { symbol: '€', locale: 'de-DE', minLbl: '€50K', maxLbl: '€20M' },
+        GBP: { symbol: '£', locale: 'en-GB', minLbl: '£50K', maxLbl: '£20M' }
+      };
+
+      const LOAN_PRESETS = {
+        home: { amount: 2500000, rate: 8.5, tenureYr: 15 },
+        car: { amount: 800000, rate: 9.2, tenureYr: 5 },
+        personal: { amount: 300000, rate: 12.5, tenureYr: 3 },
+        education: { amount: 1000000, rate: 9.5, tenureYr: 7 }
+      };
+
+      const state = {
+        currency: 'INR',
+        activeTab: 'emi',
+        tenureUnit: 'yr',
+        scheduleRows: [],
+        emiSummaryText: '',
+        sipSummaryText: ''
+      };
+
+      let emiChart = null;
+      let sipChart = null;
+
+      const currencySelect = document.getElementById('currency-select');
+      const tabEmi = document.getElementById('tab-emi');
+      const tabSip = document.getElementById('tab-sip');
+      const tabCompare = document.getElementById('tab-compare');
+      const panelEmi = document.getElementById('panel-emi');
+      const panelSip = document.getElementById('panel-sip');
+      const panelCompare = document.getElementById('panel-compare');
+
+      const emiPrincipal = document.getElementById('emi-principal');
+      const emiPrincipalRange = document.getElementById('emi-principal-range');
+      const emiPMin = document.getElementById('emi-p-min');
+      const emiPMax = document.getElementById('emi-p-max');
+      const emiRate = document.getElementById('emi-rate');
+      const emiRateRange = document.getElementById('emi-rate-range');
+      const emiTenure = document.getElementById('emi-tenure');
+      const emiTenureRange = document.getElementById('emi-tenure-range');
+      const emiTenureUnit = document.getElementById('emi-tenure-unit');
+      const tenureYrBtn = document.getElementById('tenure-yr-btn');
+      const tenureMoBtn = document.getElementById('tenure-mo-btn');
+      const emiTMin = document.getElementById('emi-t-min');
+      const emiTMax = document.getElementById('emi-t-max');
+      const emiPrepay = document.getElementById('emi-prepay');
+      const emiIncome = document.getElementById('emi-income');
+
+      const emiMonthlyOut = document.getElementById('emi-monthly-out');
+      const emiPrincipalOut = document.getElementById('emi-principal-out');
+      const emiInterestOut = document.getElementById('emi-interest-out');
+      const emiTotalOut = document.getElementById('emi-total-out');
+      const affordCallout = document.getElementById('afford-callout');
+      const prepayCallout = document.getElementById('prepay-callout');
+      const prepaySavedAmt = document.getElementById('prepay-saved-amt');
+      const prepaySavedTime = document.getElementById('prepay-saved-time');
+      const scheduleTbody = document.getElementById('schedule-tbody');
+      const scheduleWrapper = document.getElementById('schedule-wrapper');
+      const toggleScheduleBtn = document.getElementById('toggle-schedule-btn');
+      const exportCsvBtn = document.getElementById('export-csv-btn');
+
+      const sipMonthly = document.getElementById('sip-monthly');
+      const sipMonthlyRange = document.getElementById('sip-monthly-range');
+      const sipLumpsum = document.getElementById('sip-lumpsum');
+      const sipRate = document.getElementById('sip-rate');
+      const sipRateRange = document.getElementById('sip-rate-range');
+      const sipYears = document.getElementById('sip-years');
+      const sipYearsRange = document.getElementById('sip-years-range');
+      const sipStepup = document.getElementById('sip-stepup');
+      const sipStepupRange = document.getElementById('sip-stepup-range');
+      const sipTotalOut = document.getElementById('sip-total-out');
+      const sipInvestedOut = document.getElementById('sip-invested-out');
+      const sipGainOut = document.getElementById('sip-gain-out');
+      const sipMultOut = document.getElementById('sip-mult-out');
+
+      const toastContainer = document.getElementById('toast-container');
+
+      function fmtMoney(val) {
+        const cfg = CURRENCIES[state.currency] || CURRENCIES.INR;
+        const safe = isFinite(val) ? Math.round(val) : 0;
+        return cfg.symbol + safe.toLocaleString(cfg.locale);
+      }
+
+      function showToast(msg) {
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg transition-all duration-200 opacity-0 translate-y-2';
+        el.textContent = msg;
+        toastContainer.appendChild(el);
+        requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => el.remove(), 220);
+        }, 2500);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Summary copied to clipboard!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Summary copied to clipboard!');
+        } catch (e) {
+          showToast('Could not copy automatically.');
+        }
+        ta.remove();
+      }
+
+      function calcBaseEmi(P, annualRate, months) {
+        if (P <= 0 || months <= 0) return 0;
+        const r = annualRate / 12 / 100;
+        if (r <= 0) return P / months;
+        const pow = Math.pow(1 + r, months);
+        return (P * r * pow) / (pow - 1);
+      }
+
+      function updateEmi() {
+        const P = Math.max(0, parseFloat(emiPrincipal.value) || 0);
+        const annualRate = Math.max(0, parseFloat(emiRate.value) || 0);
+        const rawTenure = Math.max(1, parseInt(emiTenure.value, 10) || 1);
+        const months = state.tenureUnit === 'yr' ? rawTenure * 12 : rawTenure;
+        const extra = Math.max(0, parseFloat(emiPrepay.value) || 0);
+        const income = Math.max(0, parseFloat(emiIncome.value) || 0);
+
+        const baseEmi = calcBaseEmi(P, annualRate, months);
+        const baseTotal = baseEmi * months;
+        const baseInterest = Math.max(0, baseTotal - P);
+
+        const r = annualRate / 12 / 100;
+        let balance = P;
+        let totalIntPaid = 0;
+        let actualMonths = 0;
+        const yearlyMap = [];
+
+        let yrPrincipal = 0;
+        let yrInterest = 0;
+
+        while (balance > 0.5 && actualMonths < months + 120) {
+          actualMonths++;
+          const interest = balance * r;
+          let principalPaid = baseEmi - interest + extra;
+          if (principalPaid <= 0) principalPaid = balance;
+          if (principalPaid > balance) principalPaid = balance;
+          balance = Math.max(0, balance - principalPaid);
+          totalIntPaid += interest;
+          yrPrincipal += principalPaid;
+          yrInterest += interest;
+
+          if (actualMonths % 12 === 0 || balance <= 0.5) {
+            yearlyMap.push({
+              year: Math.ceil(actualMonths / 12),
+              principal: yrPrincipal,
+              interest: yrInterest,
+              total: yrPrincipal + yrInterest,
+              closing: balance
+            });
+            yrPrincipal = 0;
+            yrInterest = 0;
+          }
+        }
+
+        const finalTotal = P + totalIntPaid;
+        state.scheduleRows = yearlyMap;
+
+        emiMonthlyOut.textContent = fmtMoney(baseEmi);
+        emiPrincipalOut.textContent = fmtMoney(P);
+        emiInterestOut.textContent = fmtMoney(totalIntPaid);
+        emiTotalOut.textContent = fmtMoney(finalTotal);
+
+        // Affordability indicator
+        if (income > 0 && baseEmi > 0) {
+          const ratio = (baseEmi / income) * 100;
+          affordCallout.classList.remove('hidden');
+          if (ratio <= 35) {
+            affordCallout.className = 'mb-3 p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+            affordCallout.innerHTML = `<strong>Safe EMI Ratio (${ratio.toFixed(1)}% of income):</strong> Comfortably under the recommended 35% threshold.`;
+          } else if (ratio <= 50) {
+            affordCallout.className = 'mb-3 p-3 rounded-xl text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+            affordCallout.innerHTML = `<strong>Moderate Stretch (${ratio.toFixed(1)}% of income):</strong> Manageable, though keeping EMIs under 35% leaves more breathing room.`;
+          } else {
+            affordCallout.className = 'mb-3 p-3 rounded-xl text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200';
+            affordCallout.innerHTML = `<strong>High EMI Burden (${ratio.toFixed(1)}% of income):</strong> Consider a longer tenure or larger down payment.`;
+          }
+        } else {
+          affordCallout.classList.add('hidden');
+        }
+
+        if (extra > 0 && baseInterest > totalIntPaid + 1) {
+          const savedInt = baseInterest - totalIntPaid;
+          const savedMo = Math.max(0, months - actualMonths);
+          const yrs = Math.floor(savedMo / 12);
+          const mos = savedMo % 12;
+          const timeStr = yrs > 0 ? `${yrs} yr ${mos} mo` : `${mos} months`;
+          prepaySavedAmt.textContent = fmtMoney(savedInt);
+          prepaySavedTime.textContent = timeStr;
+          prepayCallout.classList.remove('hidden');
+        } else {
+          prepayCallout.classList.add('hidden');
+        }
+
+        state.emiSummaryText = `Loan EMI Summary\nLoan Amount: ${fmtMoney(P)}\nRate: ${annualRate}% p.a.\nTenure: ${rawTenure} ${state.tenureUnit === 'yr' ? 'Years' : 'Months'}\nMonthly EMI: ${fmtMoney(baseEmi)}\nTotal Interest: ${fmtMoney(totalIntPaid)}\nTotal Payment: ${fmtMoney(finalTotal)}`;
+
+        scheduleTbody.innerHTML = '';
+        yearlyMap.forEach((row) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50';
+          tr.innerHTML = `
+            <td class="px-4 py-2.5 font-semibold text-slate-900">Year ${row.year}</td>
+            <td class="px-4 py-2.5 text-right text-slate-700">${fmtMoney(row.principal)}</td>
+            <td class="px-4 py-2.5 text-right text-amber-600">${fmtMoney(row.interest)}</td>
+            <td class="px-4 py-2.5 text-right font-medium text-slate-900">${fmtMoney(row.total)}</td>
+            <td class="px-4 py-2.5 text-right font-semibold text-emerald-700">${fmtMoney(row.closing)}</td>
+          `;
+          scheduleTbody.appendChild(tr);
+        });
+
+        if (!panelEmi.classList.contains('hidden')) {
+          const ctx = document.getElementById('emi-chart');
+          if (emiChart) {
+            emiChart.data.datasets[0].data = [Math.round(P), Math.round(totalIntPaid)];
+            emiChart.update();
+            emiChart.resize();
+          } else if (window.Chart && ctx) {
+            emiChart = new Chart(ctx, {
+              type: 'doughnut',
+              data: {
+                labels: ['Principal Amount', 'Total Interest'],
+                datasets: [{
+                  data: [Math.round(P), Math.round(totalIntPaid)],
+                  backgroundColor: ['#059669', '#f59e0b'],
+                  borderWidth: 0,
+                  hoverOffset: 4
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '68%',
+                plugins: {
+                  legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16, font: { family: 'Inter', size: 12 } } }
+                }
+              }
+            });
+          }
+        }
+      }
+
+      function updateSip() {
+        const monthlyStart = Math.max(0, parseFloat(sipMonthly.value) || 0);
+        const lumpsum = Math.max(0, parseFloat(sipLumpsum.value) || 0);
+        const annualRate = Math.max(0, parseFloat(sipRate.value) || 0);
+        const years = Math.max(1, Math.min(50, parseInt(sipYears.value, 10) || 1));
+        const stepUpPct = Math.max(0, parseFloat(sipStepup.value) || 0);
+
+        const r = annualRate / 12 / 100;
+        let currentMonthly = monthlyStart;
+        let totalInvested = lumpsum;
+        let corpus = lumpsum;
+
+        const labels = [];
+        const investedSeries = [];
+        const gainSeries = [];
+
+        for (let y = 1; y <= years; y++) {
+          for (let m = 1; m <= 12; m++) {
+            totalInvested += currentMonthly;
+            corpus = (corpus + currentMonthly) * (1 + r);
+          }
+          labels.push(`Yr ${y}`);
+          investedSeries.push(Math.round(totalInvested));
+          gainSeries.push(Math.max(0, Math.round(corpus - totalInvested)));
+          currentMonthly = currentMonthly * (1 + stepUpPct / 100);
+        }
+
+        const wealthGain = Math.max(0, corpus - totalInvested);
+        const mult = totalInvested > 0 ? (corpus / totalInvested).toFixed(2) + 'x' : '0x';
+
+        sipTotalOut.textContent = fmtMoney(corpus);
+        sipInvestedOut.textContent = fmtMoney(totalInvested);
+        sipGainOut.textContent = fmtMoney(wealthGain);
+        sipMultOut.textContent = mult;
+
+        state.sipSummaryText = `SIP Wealth Projection\nMonthly SIP: ${fmtMoney(monthlyStart)} (${stepUpPct}% annual step-up)${lumpsum > 0 ? `\nInitial Lumpsum: ${fmtMoney(lumpsum)}` : ''}\nExpected Return: ${annualRate}% p.a. over ${years} Years\nTotal Invested: ${fmtMoney(totalInvested)}\nWealth Gained: ${fmtMoney(wealthGain)}\nProjected Value: ${fmtMoney(corpus)}`;
+
+        // Lazy chart creation only when SIP panel is visible (fixes hidden canvas sizing bug)
+        if (!panelSip.classList.contains('hidden')) {
+          const ctx = document.getElementById('sip-chart');
+          if (sipChart) {
+            sipChart.data.labels = labels;
+            sipChart.data.datasets[0].data = investedSeries;
+            sipChart.data.datasets[1].data = gainSeries;
+            sipChart.update();
+            sipChart.resize();
+          } else if (window.Chart && ctx) {
+            sipChart = new Chart(ctx, {
+              type: 'bar',
+              data: {
+                labels,
+                datasets: [
+                  { label: 'Invested', data: investedSeries, backgroundColor: '#94a3b8', borderRadius: 4 },
+                  { label: 'Wealth Gain', data: gainSeries, backgroundColor: '#059669', borderRadius: 4 }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                  x: { stacked: true, grid: { display: false } },
+                  y: { stacked: true, ticks: { maxTicksLimit: 5 } }
+                },
+                plugins: {
+                  legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14, font: { family: 'Inter', size: 12 } } }
+                }
+              }
+            });
+          }
+        }
+      }
+
+      function updateCompare() {
+        const aAmt = Math.max(0, parseFloat(document.getElementById('cmp-a-amt').value) || 0);
+        const aRate = Math.max(0, parseFloat(document.getElementById('cmp-a-rate').value) || 0);
+        const aYr = Math.max(1, parseFloat(document.getElementById('cmp-a-yr').value) || 1);
+        const aFee = Math.max(0, parseFloat(document.getElementById('cmp-a-fee').value) || 0);
+
+        const bAmt = Math.max(0, parseFloat(document.getElementById('cmp-b-amt').value) || 0);
+        const bRate = Math.max(0, parseFloat(document.getElementById('cmp-b-rate').value) || 0);
+        const bYr = Math.max(1, parseFloat(document.getElementById('cmp-b-yr').value) || 1);
+        const bFee = Math.max(0, parseFloat(document.getElementById('cmp-b-fee').value) || 0);
+
+        const aEmi = calcBaseEmi(aAmt, aRate, aYr * 12);
+        const aInt = Math.max(0, aEmi * aYr * 12 - aAmt);
+        const aTot = aAmt + aInt + aFee;
+
+        const bEmi = calcBaseEmi(bAmt, bRate, bYr * 12);
+        const bInt = Math.max(0, bEmi * bYr * 12 - bAmt);
+        const bTot = bAmt + bInt + bFee;
+
+        document.getElementById('cmp-a-emi').textContent = fmtMoney(aEmi);
+        document.getElementById('cmp-a-int').textContent = fmtMoney(aInt);
+        document.getElementById('cmp-a-tot').textContent = fmtMoney(aTot);
+
+        document.getElementById('cmp-b-emi').textContent = fmtMoney(bEmi);
+        document.getElementById('cmp-b-int').textContent = fmtMoney(bInt);
+        document.getElementById('cmp-b-tot').textContent = fmtMoney(bTot);
+
+        const badgeA = document.getElementById('badge-loan-a');
+        const badgeB = document.getElementById('badge-loan-b');
+        const title = document.getElementById('compare-winner-title');
+        const sub = document.getElementById('compare-winner-sub');
+
+        const diff = Math.abs(aTot - bTot);
+        if (diff < 1) {
+          badgeA.classList.add('hidden');
+          badgeB.classList.add('hidden');
+          title.textContent = 'Both Loan Offers Cost the Same';
+          sub.textContent = `Total repayment including processing fees is ${fmtMoney(aTot)} for both.`;
+        } else if (aTot < bTot) {
+          badgeA.classList.remove('hidden');
+          badgeB.classList.add('hidden');
+          title.textContent = `Loan Offer A Saves You ${fmtMoney(diff)}`;
+          sub.textContent = `Offer A costs ${fmtMoney(aTot)} overall vs ${fmtMoney(bTot)} for Offer B (including fees).`;
+        } else {
+          badgeB.classList.remove('hidden');
+          badgeA.classList.add('hidden');
+          title.textContent = `Loan Offer B Saves You ${fmtMoney(diff)}`;
+          sub.textContent = `Offer B costs ${fmtMoney(bTot)} overall vs ${fmtMoney(aTot)} for Offer A (including fees).`;
+        }
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        const activeCls = 'py-2.5 px-3 rounded-xl bg-white text-emerald-700 shadow-sm transition-all flex items-center justify-center gap-1.5';
+        const idleCls = 'py-2.5 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5';
+
+        tabEmi.className = tab === 'emi' ? activeCls : idleCls;
+        tabSip.className = tab === 'sip' ? activeCls : idleCls;
+        tabCompare.className = tab === 'compare' ? activeCls : idleCls;
+
+        panelEmi.classList.toggle('hidden', tab !== 'emi');
+        panelSip.classList.toggle('hidden', tab !== 'sip');
+        panelCompare.classList.toggle('hidden', tab !== 'compare');
+
+        if (tab === 'emi') updateEmi();
+        if (tab === 'sip') updateSip();
+        if (tab === 'compare') updateCompare();
+      }
+
+      function bindPair(numEl, rangeEl, fn) {
+        numEl.addEventListener('input', () => { rangeEl.value = numEl.value; fn(); });
+        rangeEl.addEventListener('input', () => { numEl.value = rangeEl.value; fn(); });
+      }
+
+      bindPair(emiPrincipal, emiPrincipalRange, updateEmi);
+      bindPair(emiRate, emiRateRange, updateEmi);
+      bindPair(emiTenure, emiTenureRange, updateEmi);
+      emiPrepay.addEventListener('input', updateEmi);
+      emiIncome.addEventListener('input', updateEmi);
+
+      bindPair(sipMonthly, sipMonthlyRange, updateSip);
+      sipLumpsum.addEventListener('input', updateSip);
+      bindPair(sipRate, sipRateRange, updateSip);
+      bindPair(sipYears, sipYearsRange, updateSip);
+      bindPair(sipStepup, sipStepupRange, updateSip);
+
+      ['cmp-a-amt', 'cmp-a-rate', 'cmp-a-yr', 'cmp-a-fee', 'cmp-b-amt', 'cmp-b-rate', 'cmp-b-yr', 'cmp-b-fee'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCompare);
+      });
+
+      tabEmi.addEventListener('click', () => switchTab('emi'));
+      tabSip.addEventListener('click', () => switchTab('sip'));
+      tabCompare.addEventListener('click', () => switchTab('compare'));
+
+      tenureYrBtn.addEventListener('click', () => {
+        if (state.tenureUnit === 'yr') return;
+        state.tenureUnit = 'yr';
+        const yrs = Math.max(1, Math.round((parseInt(emiTenure.value, 10) || 12) / 12));
+        emiTenureRange.min = 1;
+        emiTenureRange.max = 30;
+        emiTenure.value = yrs;
+        emiTenureRange.value = Math.min(30, yrs);
+        emiTenureUnit.textContent = 'Yr';
+        emiTMin.textContent = '1 Yr';
+        emiTMax.textContent = '30 Yr';
+        tenureYrBtn.className = 'px-2 py-0.5 rounded bg-white text-emerald-700 shadow-sm';
+        tenureMoBtn.className = 'px-2 py-0.5 rounded text-slate-600';
+        updateEmi();
+      });
+
+      tenureMoBtn.addEventListener('click', () => {
+        if (state.tenureUnit === 'mo') return;
+        state.tenureUnit = 'mo';
+        const mos = Math.max(6, (parseInt(emiTenure.value, 10) || 1) * 12);
+        emiTenureRange.min = 6;
+        emiTenureRange.max = 360;
+        emiTenure.value = mos;
+        emiTenureRange.value = Math.min(360, mos);
+        emiTenureUnit.textContent = 'Mo';
+        emiTMin.textContent = '6 Mo';
+        emiTMax.textContent = '360 Mo';
+        tenureMoBtn.className = 'px-2 py-0.5 rounded bg-white text-emerald-700 shadow-sm';
+        tenureYrBtn.className = 'px-2 py-0.5 rounded text-slate-600';
+        updateEmi();
+      });
+
+      document.querySelectorAll('.loan-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.loan-preset-btn').forEach((b) => {
+            b.className = 'loan-preset-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-emerald-400 transition-colors';
+          });
+          btn.className = 'loan-preset-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white shadow-sm transition-colors';
+          const p = LOAN_PRESETS[btn.dataset.loan];
+          if (!p) return;
+          emiPrincipal.value = p.amount;
+          emiPrincipalRange.value = p.amount;
+          emiRate.value = p.rate;
+          emiRateRange.value = p.rate;
+          if (state.tenureUnit === 'mo') {
+            emiTenure.value = p.tenureYr * 12;
+            emiTenureRange.value = p.tenureYr * 12;
+          } else {
+            emiTenure.value = p.tenureYr;
+            emiTenureRange.value = p.tenureYr;
+          }
+          updateEmi();
+        });
+      });
+
+      currencySelect.addEventListener('change', () => {
+        state.currency = currencySelect.value;
+        const cfg = CURRENCIES[state.currency] || CURRENCIES.INR;
+        document.querySelectorAll('.currency-symbol').forEach((el) => { el.textContent = cfg.symbol; });
+        emiPMin.textContent = cfg.minLbl;
+        emiPMax.textContent = cfg.maxLbl;
+        updateEmi();
+        updateSip();
+        updateCompare();
+      });
+
+      toggleScheduleBtn.addEventListener('click', () => {
+        const hidden = scheduleWrapper.classList.toggle('hidden');
+        toggleScheduleBtn.textContent = hidden ? 'Show Table' : 'Hide Table';
+      });
+
+      exportCsvBtn.addEventListener('click', () => {
+        if (!state.scheduleRows.length) return;
+        const header = 'Year,Principal Paid,Interest Paid,Total Paid,Closing Balance\n';
+        const body = state.scheduleRows.map((r) => `${r.year},${Math.round(r.principal)},${Math.round(r.interest)},${Math.round(r.total)},${Math.round(r.closing)}`).join('\n');
+        const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'loan-repayment-schedule.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Repayment schedule exported as CSV!');
+      });
+
+      document.getElementById('copy-emi-btn').addEventListener('click', () => copyText(state.emiSummaryText));
+      document.getElementById('copy-sip-btn').addEventListener('click', () => copyText(state.sipSummaryText));
+
+      document.querySelectorAll('.faq-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          if (item) item.classList.toggle('open');
+        });
+      });
+
+      if (window.lucide) window.lucide.createIcons();
+      updateEmi();
+      updateSip();
+      updateCompare();
+    })();
+  </script>
+
+  <!-- ADSENSE_SLOT_TOOL: After AdSense approval, uncomment and paste your responsive <ins class="adsbygoogle"> unit below
+  <div class="max-w-5xl mx-auto px-4 py-4 text-center no-print">
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+  -->
+  <div class="no-print print:hidden border-t border-slate-200 bg-white/80 py-4 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+      <a href="index.html" class="font-semibold text-slate-700 hover:text-indigo-600">All Tools</a>
+      <a href="about.html" class="hover:text-indigo-600">About</a>
+      <a href="privacy-policy.html" class="hover:text-indigo-600">Privacy Policy</a>
+      <a href="terms.html" class="hover:text-indigo-600">Terms of Use</a>
+      <a href="contact.html" class="hover:text-indigo-600">Contact</a>
+    </div>
+  </div>
+</body>
+</html>
