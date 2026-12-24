@@ -73,7 +73,7 @@
   <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <a href="index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors mr-1">← All Tools</a>
+        <a href="index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">← All Tools</a>
         <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
           <i data-lucide="file-text" class="w-5 h-5"></i>
         </div>
@@ -156,7 +156,7 @@
           </div>
 
           <button id="reset-sample-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors">
-            Reset Sample
+            Load Sample
           </button>
           <button id="clear-all-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 transition-colors">
             Clear All
@@ -311,9 +311,26 @@
           </div>
 
           <!-- 9. Awards & Achievements -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-2.5">
-            <h2 class="text-sm font-bold text-slate-900">9. Awards &amp; Achievements (one per line)</h2>
-            <textarea id="f-awards" rows="2" placeholder="e.g. 1st Place in State Hackathon 2025" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900">9. Awards &amp; Achievements</h2>
+              <button id="add-award-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Point
+              </button>
+            </div>
+            <div id="award-editor-list" class="space-y-2"></div>
+          </div>
+
+          <!-- 10. Custom Points / Extra Section -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900">10. Extra Points / Custom Section</h2>
+              <button id="add-custom-pt-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Point
+              </button>
+            </div>
+            <input id="f-custom-title" type="text" placeholder="Section Heading (e.g. Key Highlights, Extracurriculars, Volunteer Work)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div id="custom-pt-editor-list" class="space-y-2"></div>
           </div>
         </div>
 
@@ -414,7 +431,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'snapresume_data_v2';
+      const STORAGE_KEY = 'snapresume_data_v3';
 
       const TEMPLATES = [
         { id: 'classic', name: 'Classic ATS', tag: 'Single Column' },
@@ -429,7 +446,42 @@
         { id: 'academic', name: 'Academic CV', tag: 'Date Column' }
       ];
 
-      function getDefaultData() {
+      function getEmptyData() {
+        return {
+          mode: 'resume',
+          template: 'classic',
+          fontSize: 'md',
+          accent: '#1e293b',
+          photoDataUrl: '',
+          name: '',
+          role: '',
+          email: '',
+          phone: '',
+          location: '',
+          link: '',
+          website: '',
+          summary: '',
+          skills: '',
+          awardsList: [],
+          customTitle: '',
+          customPoints: [],
+          experience: [
+            { id: 1, title: '', company: '', period: '', points: [''] }
+          ],
+          education: [
+            { id: 1, degree: '', school: '', period: '', score: '' }
+          ],
+          projects: [],
+          certifications: [],
+          languages: [],
+          biodata: {
+            dob: '', gender: '', father: '', mother: '', nationality: '',
+            marital: '', blood: '', occupation: '', languages: '', address: '', hobbies: '', declaration: ''
+          }
+        };
+      }
+
+      function getSampleData() {
         return {
           mode: 'resume',
           template: 'classic',
@@ -443,16 +495,27 @@
           location: 'Guwahati, Assam',
           link: 'linkedin.com/in/aaravsharma',
           website: 'github.com/aaravsharma',
-          summary: 'Detail-oriented Computer Science graduate with hands-on experience building fast, responsive web applications and automating data workflows. Focused on clean user interfaces, practical problem solving, and measurable performance gains.',
-          skills: 'HTML5, CSS3, JavaScript, Python, SQL, Tailwind CSS, Git & GitHub, MS Excel, Chart.js',
-          awards: '1st Place — Inter-College Web Hackathon (2025)\nMerit Scholarship Recipient for Top 5% Academic Standing (2024)',
+          summary: 'Detail-oriented Computer Science graduate with hands-on experience building fast, responsive web applications and automating data workflows.',
+          skills: 'HTML5, CSS3, JavaScript, Python, SQL, Tailwind CSS, Git & GitHub, MS Excel',
+          awardsList: [
+            '1st Place — Inter-College Web Hackathon (2025)',
+            'Merit Scholarship Recipient for Top 5% Academic Standing (2024)'
+          ],
+          customTitle: 'Key Highlights',
+          customPoints: [
+            'Led college coding club workshops for 60+ junior students.'
+          ],
           experience: [
             {
               id: 1,
               title: 'Web Development Intern',
               company: 'NorthEast Digital Studio',
               period: 'May 2025 – Aug 2025',
-              bullets: 'Built 4 responsive client landing pages improving mobile load speed by 35%.\nAutomated weekly analytics reporting dashboards using JavaScript and CSV exports.\nCollaborated with senior designers to standardize reusable UI components.'
+              points: [
+                'Built 4 responsive client landing pages improving mobile load speed by 35%.',
+                'Automated weekly analytics reporting dashboards using JavaScript and CSV exports.',
+                'Collaborated with senior designers to standardize reusable UI components.'
+              ]
             }
           ],
           education: [
@@ -475,22 +538,16 @@
             {
               id: 1,
               name: 'QuickKB Image Compressor',
-              detail: 'Client-side HTML5 Canvas web tool compressing exam photos to exact KB limits with zero server costs.'
-            },
-            {
-              id: 2,
-              name: 'Student Grade & Attendance Tracker',
-              detail: 'Browser-based CGPA calculator and attendance planner adopted by 200+ college students.'
+              detail: 'Client-side HTML5 Canvas tool for exam portals.',
+              points: ['Compresses photos to exact 20KB/50KB limits locally in the browser.']
             }
           ],
           certifications: [
-            { id: 1, name: 'Responsive Web Design Certification', issuer: 'freeCodeCamp', year: '2025' },
-            { id: 2, name: 'Google Data Analytics Foundations', issuer: 'Coursera', year: '2024' }
+            { id: 1, name: 'Responsive Web Design Certification', issuer: 'freeCodeCamp', year: '2025' }
           ],
           languages: [
             { id: 1, name: 'English', level: 'Fluent' },
-            { id: 2, name: 'Hindi', level: 'Fluent' },
-            { id: 3, name: 'Assamese', level: 'Native' }
+            { id: 2, name: 'Hindi', level: 'Fluent' }
           ],
           biodata: {
             dob: '14 March 2003',
@@ -500,7 +557,7 @@
             nationality: 'Indian',
             marital: 'Unmarried',
             blood: 'O+',
-            occupation: 'B.Sc. Computer Science Graduate • Junior Web Developer',
+            occupation: 'B.Sc. Computer Science Graduate',
             languages: 'English, Hindi, Assamese',
             address: 'House No. 42, Zoo Road, Guwahati, Assam - 781024',
             hobbies: 'Coding web utilities, Reading tech blogs, Badminton',
@@ -509,7 +566,28 @@
         };
       }
 
-      let data = getDefaultData();
+      function normalizeData(raw) {
+        const base = getEmptyData();
+        const merged = Object.assign(base, raw || {});
+        merged.biodata = Object.assign(getEmptyData().biodata, (raw && raw.biodata) || {});
+        merged.experience = (merged.experience || []).map((e) => {
+          const pts = Array.isArray(e.points)
+            ? e.points
+            : (e.bullets ? String(e.bullets).split('\n').map((x) => x.trim()).filter(Boolean) : ['']);
+          return { id: e.id || Date.now(), title: e.title || '', company: e.company || '', period: e.period || '', points: pts.length ? pts : [''] };
+        });
+        merged.projects = (merged.projects || []).map((p) => {
+          const pts = Array.isArray(p.points) ? p.points : [];
+          return { id: p.id || Date.now(), name: p.name || '', detail: p.detail || '', points: pts };
+        });
+        if (!Array.isArray(merged.awardsList)) {
+          merged.awardsList = merged.awards ? String(merged.awards).split('\n').map((x) => x.trim()).filter(Boolean) : [];
+        }
+        if (!Array.isArray(merged.customPoints)) merged.customPoints = [];
+        return merged;
+      }
+
+      let data = getEmptyData();
       let clearConfirmArmed = false;
 
       try {
@@ -517,8 +595,7 @@
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed && typeof parsed === 'object') {
-            data = Object.assign(getDefaultData(), parsed);
-            data.biodata = Object.assign(getDefaultData().biodata, parsed.biodata || {});
+            data = normalizeData(parsed);
           }
         }
       } catch (e) {}
@@ -610,7 +687,7 @@
         ['f-website', 'website'],
         ['f-summary', 'summary'],
         ['f-skills', 'skills'],
-        ['f-awards', 'awards']
+        ['f-custom-title', 'customTitle']
       ];
 
       const bioMap = [
@@ -716,8 +793,16 @@
         const box = document.getElementById('exp-editor-list');
         box.innerHTML = '';
         data.experience.forEach((item, idx) => {
+          if (!Array.isArray(item.points)) item.points = [''];
           const card = document.createElement('div');
           card.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5';
+          const pointsHtml = item.points.map((pt, pIdx) => `
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400 text-xs font-bold">•</span>
+              <input type="text" value="${esc(pt)}" data-idx="${idx}" data-pidx="${pIdx}" placeholder="Add a bullet point (e.g. Increased sales by 20%)" class="exp-pt-inp flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+              <button type="button" data-idx="${idx}" data-pidx="${pIdx}" class="del-exp-pt text-rose-500 hover:text-rose-700 px-1.5 text-sm font-bold" title="Remove point">×</button>
+            </div>
+          `).join('');
           card.innerHTML = `
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-slate-600">Role #${idx + 1}</span>
@@ -726,8 +811,14 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input type="text" value="${esc(item.title)}" data-idx="${idx}" data-key="title" placeholder="Job / Intern Title" class="exp-inp px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
               <input type="text" value="${esc(item.company)}" data-idx="${idx}" data-key="company" placeholder="Company / Organization" class="exp-inp px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
-              <input type="text" value="${esc(item.period)}" data-idx="${idx}" data-key="period" placeholder="May 2025 – Present" class="exp-inp sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
-              <textarea rows="2" data-idx="${idx}" data-key="bullets" placeholder="One achievement per line" class="exp-inp sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">${esc(item.bullets)}</textarea>
+              <input type="text" value="${esc(item.period)}" data-idx="${idx}" data-key="period" placeholder="Duration (e.g. May 2025 – Present)" class="exp-inp sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+            </div>
+            <div class="space-y-1.5 pt-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-slate-500">Bullet Points</span>
+                <button type="button" data-idx="${idx}" class="add-exp-pt inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold">+ Add Point</button>
+              </div>
+              <div class="space-y-1.5">${pointsHtml}</div>
             </div>
           `;
           box.appendChild(card);
@@ -760,17 +851,64 @@
         const box = document.getElementById('proj-editor-list');
         box.innerHTML = '';
         data.projects.forEach((item, idx) => {
+          if (!Array.isArray(item.points)) item.points = [];
           const card = document.createElement('div');
           card.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2';
+          const pointsHtml = item.points.map((pt, pIdx) => `
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400 text-xs font-bold">•</span>
+              <input type="text" value="${esc(pt)}" data-idx="${idx}" data-pidx="${pIdx}" placeholder="Project highlight point" class="proj-pt-inp flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+              <button type="button" data-idx="${idx}" data-pidx="${pIdx}" class="del-proj-pt text-rose-500 hover:text-rose-700 px-1.5 text-sm font-bold" title="Remove point">×</button>
+            </div>
+          `).join('');
           card.innerHTML = `
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-slate-600">Project #${idx + 1}</span>
               <button type="button" data-idx="${idx}" class="del-proj text-xs text-rose-600 hover:underline font-semibold">Remove</button>
             </div>
             <input type="text" value="${esc(item.name)}" data-idx="${idx}" data-key="name" placeholder="Project Name" class="proj-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
-            <textarea rows="2" data-idx="${idx}" data-key="detail" placeholder="Short description of impact & tech used" class="proj-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">${esc(item.detail)}</textarea>
+            <input type="text" value="${esc(item.detail)}" data-idx="${idx}" data-key="detail" placeholder="One-line summary (optional)" class="proj-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+            <div class="space-y-1.5 pt-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-slate-500">Project Points</span>
+                <button type="button" data-idx="${idx}" class="add-proj-pt inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold">+ Add Point</button>
+              </div>
+              <div class="space-y-1.5">${pointsHtml}</div>
+            </div>
           `;
           box.appendChild(card);
+        });
+      }
+
+      function renderAwardEditors() {
+        const box = document.getElementById('award-editor-list');
+        if (!box) return;
+        box.innerHTML = '';
+        (data.awardsList || []).forEach((pt, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2';
+          row.innerHTML = `
+            <span class="text-slate-400 text-xs font-bold">•</span>
+            <input type="text" value="${esc(pt)}" data-idx="${idx}" placeholder="e.g. 1st Place in Hackathon 2025" class="award-inp flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white text-xs" />
+            <button type="button" data-idx="${idx}" class="del-award text-rose-500 hover:text-rose-700 px-1.5 text-sm font-bold" title="Remove point">×</button>
+          `;
+          box.appendChild(row);
+        });
+      }
+
+      function renderCustomPointEditors() {
+        const box = document.getElementById('custom-pt-editor-list');
+        if (!box) return;
+        box.innerHTML = '';
+        (data.customPoints || []).forEach((pt, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2';
+          row.innerHTML = `
+            <span class="text-slate-400 text-xs font-bold">•</span>
+            <input type="text" value="${esc(pt)}" data-idx="${idx}" placeholder="Add any custom point to your resume" class="custom-pt-inp flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white text-xs" />
+            <button type="button" data-idx="${idx}" class="del-custom-pt text-rose-500 hover:text-rose-700 px-1.5 text-sm font-bold" title="Remove point">×</button>
+          `;
+          box.appendChild(row);
         });
       }
 
@@ -809,8 +947,8 @@
       function buildResumeBlocks(accent, tpl) {
         const isTimeline = tpl === 'timeline';
         const isAcademic = tpl === 'academic';
-        const isCorporate = tpl === 'corporate';
         const isEditorial = tpl === 'editorial';
+        const isCorporate = tpl === 'corporate';
 
         const heading = (title) => {
           if (isCorporate) {
@@ -819,80 +957,94 @@
           if (isEditorial) {
             return `<h2 class="text-xs font-bold uppercase tracking-[0.16em] pb-1 mb-2.5 border-b-2 border-double" style="color:${accent}; border-color:${accent}66">${title}</h2>`;
           }
+          if (isAcademic) {
+            return `<h2 class="text-xs font-extrabold uppercase tracking-wider pb-1 mb-2.5 border-b-2" style="color:${accent}; border-color:${accent}">${title}</h2>`;
+          }
           return `<h2 class="text-[11px] font-extrabold uppercase tracking-wider pb-1 mb-2 border-b" style="color:${accent}; border-color:${accent}33">${title}</h2>`;
         };
 
-        const summary = data.summary
+        const summary = (data.summary || '').trim()
           ? `<div>${heading('Professional Summary')}<p class="text-slate-700 leading-relaxed">${esc(data.summary)}</p></div>`
           : '';
 
-        const exp = data.experience.length
+        const validExp = (data.experience || []).filter((e) => {
+          const pts = (e.points || []).map((x) => x.trim()).filter(Boolean);
+          return (e.title || '').trim() || (e.company || '').trim() || (e.period || '').trim() || pts.length > 0;
+        });
+
+        const exp = validExp.length
           ? `<div>
               ${heading('Experience')}
-              <div class="${isTimeline ? 'border-l-2 pl-4 space-y-3.5' : 'space-y-3'}" style="${isTimeline ? `border-color:${accent}55` : ''}">
-                ${data.experience.map((e) => {
-                  const lines = (e.bullets || '').split('\n').map((l) => l.trim()).filter(Boolean);
+              <div class="${isTimeline ? 'pl-4 border-l-2 space-y-3.5' : 'space-y-3'}" style="${isTimeline ? `border-color:${accent}44` : ''}">
+                ${validExp.map((e) => {
+                  const bullets = (e.points || []).map((l) => l.trim()).filter(Boolean);
+                  const bulletList = bullets.length ? `<ul class="mt-1 list-disc list-inside space-y-0.5 text-slate-700">${bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : '';
+                  const titleLine = `<span class="font-bold text-slate-900">${esc(e.title)}</span>${e.company ? `<span class="text-slate-600"> ${e.title ? '— ' : ''}${esc(e.company)}</span>` : ''}`;
                   if (isAcademic) {
-                    return `<div class="grid grid-cols-12 gap-3">
-                      <div class="col-span-3 text-[11px] font-semibold text-slate-500 pt-0.5">${esc(e.period)}</div>
-                      <div class="col-span-9">
-                        <div class="font-bold text-slate-900">${esc(e.title)}${e.company ? ` <span class="font-medium text-slate-600">— ${esc(e.company)}</span>` : ''}</div>
-                        ${lines.length ? `<ul class="mt-1 list-disc list-inside space-y-0.5 text-slate-700 leading-relaxed">${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
-                      </div>
-                    </div>`;
+                    return `
+                      <div class="grid grid-cols-12 gap-3">
+                        <div class="col-span-3 text-[11px] font-semibold text-slate-500 pt-0.5">${esc(e.period)}</div>
+                        <div class="col-span-9">
+                          <div>${titleLine}</div>
+                          ${bulletList}
+                        </div>
+                      </div>`;
                   }
-                  return `<div class="relative">
-                    ${isTimeline ? `<span class="w-2.5 h-2.5 rounded-full absolute -left-[21px] top-1.5 border-2 border-white" style="background-color:${accent}"></span>` : ''}
-                    <div class="flex flex-wrap items-baseline justify-between gap-2">
-                      <div class="font-bold text-slate-900">${esc(e.title)}${e.company ? ` <span class="font-medium text-slate-600">— ${esc(e.company)}</span>` : ''}</div>
-                      <div class="text-[11px] font-semibold text-slate-500">${esc(e.period)}</div>
-                    </div>
-                    ${lines.length ? `<ul class="mt-1 list-disc list-inside space-y-0.5 text-slate-700 leading-relaxed">${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
-                  </div>`;
+                  return `
+                    <div class="${isTimeline ? 'relative' : ''}">
+                      ${isTimeline ? `<span class="w-2.5 h-2.5 rounded-full absolute -left-[21px] top-1.5 border-2 border-white" style="background:${accent}"></span>` : ''}
+                      <div class="flex flex-wrap items-baseline justify-between gap-2">
+                        <div>${titleLine}</div>
+                        <span class="text-[11px] font-medium text-slate-500">${esc(e.period)}</span>
+                      </div>
+                      ${bulletList}
+                    </div>`;
                 }).join('')}
               </div>
             </div>`
           : '';
 
-        const edu = data.education.length
+        const validEdu = (data.education || []).filter((ed) => (ed.degree || '').trim() || (ed.school || '').trim() || (ed.period || '').trim() || (ed.score || '').trim());
+        const edu = validEdu.length
           ? `<div>
               ${heading('Education')}
-              <div class="${isTimeline ? 'border-l-2 pl-4 space-y-2.5' : 'space-y-2'}" style="${isTimeline ? `border-color:${accent}55` : ''}">
-                ${data.education.map((ed) => {
+              <div class="space-y-2">
+                ${validEdu.map((ed) => {
+                  const degLine = `<span class="font-bold text-slate-900">${esc(ed.degree)}</span>${ed.school ? `<span class="text-slate-600"> ${ed.degree ? '— ' : ''}${esc(ed.school)}</span>` : ''}${ed.score ? `<span class="text-slate-700 font-medium"> (${esc(ed.score)})</span>` : ''}`;
                   if (isAcademic) {
-                    return `<div class="grid grid-cols-12 gap-3">
-                      <div class="col-span-3 text-[11px] font-semibold text-slate-500">${esc(ed.period)}</div>
-                      <div class="col-span-9">
-                        <span class="font-bold text-slate-900">${esc(ed.degree)}</span>
-                        ${ed.school ? `<span class="text-slate-600"> — ${esc(ed.school)}</span>` : ''}
-                        ${ed.score ? `<span class="ml-1.5 text-[11px] font-semibold text-slate-700">(${esc(ed.score)})</span>` : ''}
-                      </div>
-                    </div>`;
+                    return `
+                      <div class="grid grid-cols-12 gap-3">
+                        <div class="col-span-3 text-[11px] font-semibold text-slate-500">${esc(ed.period)}</div>
+                        <div class="col-span-9">${degLine}</div>
+                      </div>`;
                   }
-                  return `<div class="relative flex flex-wrap items-baseline justify-between gap-2">
-                    ${isTimeline ? `<span class="w-2.5 h-2.5 rounded-full absolute -left-[21px] top-1.5 border-2 border-white" style="background-color:${accent}"></span>` : ''}
-                    <div>
-                      <span class="font-bold text-slate-900">${esc(ed.degree)}</span>
-                      ${ed.school ? `<span class="text-slate-600"> — ${esc(ed.school)}</span>` : ''}
-                      ${ed.score ? `<span class="ml-1.5 text-[11px] font-semibold text-slate-700">(${esc(ed.score)})</span>` : ''}
-                    </div>
-                    <div class="text-[11px] font-semibold text-slate-500">${esc(ed.period)}</div>
-                  </div>`;
+                  return `
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                      <div>${degLine}</div>
+                      <span class="text-[11px] font-medium text-slate-500">${esc(ed.period)}</span>
+                    </div>`;
                 }).join('')}
               </div>
             </div>`
           : '';
 
-        const proj = data.projects.length
+        const validProj = (data.projects || []).filter((p) => {
+          const pts = (p.points || []).map((x) => x.trim()).filter(Boolean);
+          return (p.name || '').trim() || (p.detail || '').trim() || pts.length > 0;
+        });
+        const proj = validProj.length
           ? `<div>
               ${heading('Projects')}
-              <div class="space-y-2">
-                ${data.projects.map((p) => `
-                  <div>
-                    <div class="font-bold text-slate-900">${esc(p.name)}</div>
-                    <p class="text-slate-700 leading-relaxed">${esc(p.detail)}</p>
-                  </div>
-                `).join('')}
+              <div class="space-y-2.5">
+                ${validProj.map((p) => {
+                  const pts = (p.points || []).map((l) => l.trim()).filter(Boolean);
+                  return `
+                    <div>
+                      ${p.name ? `<div class="font-bold text-slate-900">${esc(p.name)}</div>` : ''}
+                      ${p.detail ? `<p class="text-slate-700 leading-relaxed">${esc(p.detail)}</p>` : ''}
+                      ${pts.length ? `<ul class="mt-1 list-disc list-inside space-y-0.5 text-slate-700">${pts.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
+                    </div>`;
+                }).join('')}
               </div>
             </div>`
           : '';
@@ -907,11 +1059,12 @@
             </div>`
           : '';
 
-        const certs = (data.certifications || []).length
+        const validCerts = (data.certifications || []).filter((c) => (c.name || '').trim() || (c.issuer || '').trim());
+        const certs = validCerts.length
           ? `<div>
               ${heading('Certifications')}
               <ul class="space-y-1 text-slate-700">
-                ${data.certifications.map((c) => `
+                ${validCerts.map((c) => `
                   <li class="flex items-baseline justify-between gap-2">
                     <span><strong class="text-slate-900">${esc(c.name)}</strong>${c.issuer ? ` — ${esc(c.issuer)}` : ''}</span>
                     <span class="text-[11px] text-slate-500 shrink-0">${esc(c.year)}</span>
@@ -921,16 +1074,17 @@
             </div>`
           : '';
 
-        const langs = (data.languages || []).length
+        const validLangs = (data.languages || []).filter((l) => (l.name || '').trim());
+        const langs = validLangs.length
           ? `<div>
               ${heading('Languages')}
               <div class="flex flex-wrap gap-x-4 gap-y-1 text-slate-700">
-                ${data.languages.map((l) => `<span><strong class="text-slate-900">${esc(l.name)}</strong>${l.level ? ` (${esc(l.level)})` : ''}</span>`).join('')}
+                ${validLangs.map((l) => `<span><strong class="text-slate-900">${esc(l.name)}</strong>${l.level ? ` (${esc(l.level)})` : ''}</span>`).join('')}
               </div>
             </div>`
           : '';
 
-        const awardLines = (data.awards || '').split('\n').map((l) => l.trim()).filter(Boolean);
+        const awardLines = (data.awardsList || []).map((l) => l.trim()).filter(Boolean);
         const awards = awardLines.length
           ? `<div>
               ${heading('Awards & Achievements')}
@@ -940,7 +1094,22 @@
             </div>`
           : '';
 
-        return { summary, exp, edu, proj, skills, certs, langs, awards, skillsArr, heading };
+        const customLines = (data.customPoints || []).map((l) => l.trim()).filter(Boolean);
+        const custom = customLines.length
+          ? `<div>
+              ${heading(esc((data.customTitle || '').trim() || 'Additional Highlights'))}
+              <ul class="list-disc list-inside space-y-0.5 text-slate-700">
+                ${customLines.map((pt) => `<li>${esc(pt)}</li>`).join('')}
+              </ul>
+            </div>`
+          : '';
+
+        const hasAnyContent = Boolean(summary || exp || edu || proj || skills || certs || langs || awards || custom);
+        const emptyHint = !hasAnyContent
+          ? `<div class="no-print print:hidden py-10 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">Start typing your details above—only the sections and points you fill in will appear on your resume.</div>`
+          : '';
+
+        return { summary, exp, edu, proj, skills, certs, langs, awards, custom, emptyHint, skillsArr, heading };
       }
 
       function buildBiodataBlocks(accent, tpl) {
@@ -1099,7 +1268,7 @@
                 </div>
               ` : ''}
               ${isResume
-                ? `${r.summary}${r.exp}${r.edu}${r.proj}${r.awards}`
+                ? `${r.summary}${r.exp}${r.edu}${r.proj}${r.awards}${r.custom}${r.emptyHint}`
                 : `${b.particulars}${b.edu}${b.hobbies}${b.declaration}`
               }
             </div>
@@ -1156,7 +1325,7 @@
         const bodyHtml = isResume
           ? (() => {
               const r = buildResumeBlocks(accent, tpl);
-              return `${r.summary}${r.exp}${r.edu}${r.skills}${r.proj}${r.certs}${r.awards}${r.langs}`;
+              return `${r.summary}${r.exp}${r.edu}${r.skills}${r.proj}${r.certs}${r.awards}${r.custom}${r.langs}${r.emptyHint}`;
             })()
           : (() => {
               const b = buildBiodataBlocks(accent, tpl);
@@ -1260,14 +1429,36 @@
       });
 
       // Dynamic list handlers
+      function renderAllEditors() {
+        populateStaticInputs();
+        renderExpEditors();
+        renderEduEditors();
+        renderProjEditors();
+        renderCertEditors();
+        renderLangEditors();
+        renderAwardEditors();
+        renderCustomPointEditors();
+      }
+
       document.getElementById('add-exp-btn').addEventListener('click', () => {
-        data.experience.push({ id: Date.now(), title: 'New Role', company: 'Company Name', period: '2025 – Present', bullets: 'Key achievement or responsibility.' });
+        data.experience.push({ id: Date.now(), title: '', company: '', period: '', points: [''] });
         persist();
         renderExpEditors();
         renderPreview();
       });
 
       document.getElementById('exp-editor-list').addEventListener('input', (e) => {
+        const ptInp = e.target.closest('.exp-pt-inp');
+        if (ptInp) {
+          const idx = parseInt(ptInp.dataset.idx, 10);
+          const pidx = parseInt(ptInp.dataset.pidx, 10);
+          if (data.experience[idx] && data.experience[idx].points) {
+            data.experience[idx].points[pidx] = ptInp.value;
+            persist();
+            renderPreview();
+          }
+          return;
+        }
         const inp = e.target.closest('.exp-inp');
         if (!inp) return;
         const idx = parseInt(inp.dataset.idx, 10);
@@ -1279,6 +1470,30 @@
       });
 
       document.getElementById('exp-editor-list').addEventListener('click', (e) => {
+        const addPt = e.target.closest('.add-exp-pt');
+        if (addPt) {
+          const idx = parseInt(addPt.dataset.idx, 10);
+          if (data.experience[idx]) {
+            if (!Array.isArray(data.experience[idx].points)) data.experience[idx].points = [];
+            data.experience[idx].points.push('');
+            persist();
+            renderExpEditors();
+            renderPreview();
+          }
+          return;
+        }
+        const delPt = e.target.closest('.del-exp-pt');
+        if (delPt) {
+          const idx = parseInt(delPt.dataset.idx, 10);
+          const pidx = parseInt(delPt.dataset.pidx, 10);
+          if (data.experience[idx] && Array.isArray(data.experience[idx].points)) {
+            data.experience[idx].points.splice(pidx, 1);
+            persist();
+            renderExpEditors();
+            renderPreview();
+          }
+          return;
+        }
         const btn = e.target.closest('.del-exp');
         if (!btn) return;
         data.experience.splice(parseInt(btn.dataset.idx, 10), 1);
@@ -1288,7 +1503,7 @@
       });
 
       document.getElementById('add-edu-btn').addEventListener('click', () => {
-        data.education.push({ id: Date.now(), degree: 'Degree / Diploma', school: 'Institute Name', period: '2021 – 2024', score: '85%' });
+        data.education.push({ id: Date.now(), degree: '', school: '', period: '', score: '' });
         persist();
         renderEduEditors();
         renderPreview();
@@ -1315,13 +1530,24 @@
       });
 
       document.getElementById('add-proj-btn').addEventListener('click', () => {
-        data.projects.push({ id: Date.now(), name: 'Project Title', detail: 'Brief description of what you built.' });
+        data.projects.push({ id: Date.now(), name: '', detail: '', points: [''] });
         persist();
         renderProjEditors();
         renderPreview();
       });
 
       document.getElementById('proj-editor-list').addEventListener('input', (e) => {
+        const ptInp = e.target.closest('.proj-pt-inp');
+        if (ptInp) {
+          const idx = parseInt(ptInp.dataset.idx, 10);
+          const pidx = parseInt(ptInp.dataset.pidx, 10);
+          if (data.projects[idx] && data.projects[idx].points) {
+            data.projects[idx].points[pidx] = ptInp.value;
+            persist();
+            renderPreview();
+          }
+          return;
+        }
         const inp = e.target.closest('.proj-inp');
         if (!inp) return;
         const idx = parseInt(inp.dataset.idx, 10);
@@ -1333,6 +1559,30 @@
       });
 
       document.getElementById('proj-editor-list').addEventListener('click', (e) => {
+        const addPt = e.target.closest('.add-proj-pt');
+        if (addPt) {
+          const idx = parseInt(addPt.dataset.idx, 10);
+          if (data.projects[idx]) {
+            if (!Array.isArray(data.projects[idx].points)) data.projects[idx].points = [];
+            data.projects[idx].points.push('');
+            persist();
+            renderProjEditors();
+            renderPreview();
+          }
+          return;
+        }
+        const delPt = e.target.closest('.del-proj-pt');
+        if (delPt) {
+          const idx = parseInt(delPt.dataset.idx, 10);
+          const pidx = parseInt(delPt.dataset.pidx, 10);
+          if (data.projects[idx] && Array.isArray(data.projects[idx].points)) {
+            data.projects[idx].points.splice(pidx, 1);
+            persist();
+            renderProjEditors();
+            renderPreview();
+          }
+          return;
+        }
         const btn = e.target.closest('.del-proj');
         if (!btn) return;
         data.projects.splice(parseInt(btn.dataset.idx, 10), 1);
@@ -1343,7 +1593,7 @@
 
       document.getElementById('add-cert-btn').addEventListener('click', () => {
         if (!data.certifications) data.certifications = [];
-        data.certifications.push({ id: Date.now(), name: 'Certification Name', issuer: 'Platform', year: '2025' });
+        data.certifications.push({ id: Date.now(), name: '', issuer: '', year: '' });
         persist();
         renderCertEditors();
         renderPreview();
@@ -1371,7 +1621,7 @@
 
       document.getElementById('add-lang-btn').addEventListener('click', () => {
         if (!data.languages) data.languages = [];
-        data.languages.push({ id: Date.now(), name: 'Language', level: 'Fluent' });
+        data.languages.push({ id: Date.now(), name: '', level: '' });
         persist();
         renderLangEditors();
         renderPreview();
@@ -1397,17 +1647,66 @@
         renderPreview();
       });
 
-      document.getElementById('reset-sample-btn').addEventListener('click', () => {
-        data = getDefaultData();
+      document.getElementById('add-award-btn').addEventListener('click', () => {
+        if (!Array.isArray(data.awardsList)) data.awardsList = [];
+        data.awardsList.push('');
         persist();
-        populateStaticInputs();
-        renderExpEditors();
-        renderEduEditors();
-        renderProjEditors();
-        renderCertEditors();
-        renderLangEditors();
+        renderAwardEditors();
         renderPreview();
-        showToast('Reset to sample template!');
+      });
+
+      document.getElementById('award-editor-list').addEventListener('input', (e) => {
+        const inp = e.target.closest('.award-inp');
+        if (!inp) return;
+        data.awardsList[parseInt(inp.dataset.idx, 10)] = inp.value;
+        persist();
+        renderPreview();
+      });
+
+      document.getElementById('award-editor-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.del-award');
+        if (!btn) return;
+        data.awardsList.splice(parseInt(btn.dataset.idx, 10), 1);
+        persist();
+        renderAwardEditors();
+        renderPreview();
+      });
+
+      document.getElementById('add-custom-pt-btn').addEventListener('click', () => {
+        if (!Array.isArray(data.customPoints)) data.customPoints = [];
+        data.customPoints.push('');
+        persist();
+        renderCustomPointEditors();
+        renderPreview();
+      });
+
+      document.getElementById('custom-pt-editor-list').addEventListener('input', (e) => {
+        const inp = e.target.closest('.custom-pt-inp');
+        if (!inp) return;
+        data.customPoints[parseInt(inp.dataset.idx, 10)] = inp.value;
+        persist();
+        renderPreview();
+      });
+
+      document.getElementById('custom-pt-editor-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.del-custom-pt');
+        if (!btn) return;
+        data.customPoints.splice(parseInt(btn.dataset.idx, 10), 1);
+        persist();
+        renderCustomPointEditors();
+        renderPreview();
+      });
+
+      document.getElementById('reset-sample-btn').addEventListener('click', () => {
+        const keepMode = data.mode;
+        const keepTpl = data.template;
+        data = getSampleData();
+        data.mode = keepMode;
+        data.template = keepTpl;
+        persist();
+        renderAllEditors();
+        renderPreview();
+        showToast('Sample resume loaded!');
       });
 
       document.getElementById('clear-all-btn').addEventListener('click', (e) => {
@@ -1423,39 +1722,17 @@
         }
         clearConfirmArmed = false;
         btn.textContent = 'Clear All';
-        data = {
-          mode: data.mode,
-          template: data.template,
-          fontSize: data.fontSize,
-          accent: data.accent,
-          photoDataUrl: '',
-          name: '',
-          role: '',
-          email: '',
-          phone: '',
-          location: '',
-          link: '',
-          website: '',
-          summary: '',
-          skills: '',
-          awards: '',
-          experience: [],
-          education: [],
-          projects: [],
-          certifications: [],
-          languages: [],
-          biodata: {
-            dob: '', gender: '', father: '', mother: '', nationality: '',
-            marital: '', blood: '', occupation: '', languages: '', address: '', hobbies: '', declaration: ''
-          }
-        };
+        const keepMode = data.mode;
+        const keepTpl = data.template;
+        const keepSize = data.fontSize;
+        const keepAccent = data.accent;
+        data = getEmptyData();
+        data.mode = keepMode;
+        data.template = keepTpl;
+        data.fontSize = keepSize;
+        data.accent = keepAccent;
         persist();
-        populateStaticInputs();
-        renderExpEditors();
-        renderEduEditors();
-        renderProjEditors();
-        renderCertEditors();
-        renderLangEditors();
+        renderAllEditors();
         renderPreview();
         showToast('All fields cleared!');
       });
@@ -1481,15 +1758,9 @@
           try {
             const parsed = JSON.parse(reader.result);
             if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
-            data = Object.assign(getDefaultData(), parsed);
-            data.biodata = Object.assign(getDefaultData().biodata, parsed.biodata || {});
+            data = normalizeData(parsed);
             persist();
-            populateStaticInputs();
-            renderExpEditors();
-            renderEduEditors();
-            renderProjEditors();
-            renderCertEditors();
-            renderLangEditors();
+            renderAllEditors();
             renderPreview();
             showToast('Backup loaded successfully!');
           } catch (err) {
@@ -1505,18 +1776,13 @@
       });
 
       if (window.lucide) window.lucide.createIcons();
-      populateStaticInputs();
-      renderExpEditors();
-      renderEduEditors();
-      renderProjEditors();
-      renderCertEditors();
-      renderLangEditors();
+      renderAllEditors();
       renderPreview();
     })();
   </script>
 
   <!-- ADSENSE_SLOT_TOOL: After AdSense approval, uncomment and paste your responsive <ins class="adsbygoogle"> unit below
-  <div class="max-w-5xl mx-auto px-4 py-4 text-center no-print">
+  <div class="max-w-5xl mx-auto px-4 py-4 text-center no-print print:hidden">
     <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX" data-ad-format="auto" data-full-width-responsive="true"></ins>
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   </div>
